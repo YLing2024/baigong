@@ -171,6 +171,11 @@ export default function UuidTool() {
           清空
         </button>
       </div>
+      {needsNamespace && count > 1 && (
+        <p className="bg-field-label">
+          v3 / v5 由命名空间与名称决定，同一输入必然得到同一个 UUID。
+        </p>
+      )}
       {list.length > 0 && (
         <>
           <label className="bg-field-label bg-uuid-output-label">

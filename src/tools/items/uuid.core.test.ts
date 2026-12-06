@@ -3,7 +3,7 @@
  *
  * 覆盖 MD5 / SHA-1 对 RFC 测试向量、v3/v5 对 RFC 4122 附录 C 已知值、
  * 中文名称的 UTF-8 语义、各版本 version/variant 位、v7 时间前缀单调，
- * 以及每个版本批量 1000 条不重复。
+ * v1/v4/v6/v7 批量 1000 条不重复，以及 v3/v5 批量按 RFC 必然重复。
  *
  * 所有时间相关用例注入固定 now，避免依赖运行机器时钟。
  */
@@ -17,7 +17,8 @@ import {
   sha1,
   toHex,
   UUID_NAMESPACES,
-  UUID_VERSIONS,
+  uuidV3,
+  uuidV5,
   type UuidVersion,
 } from './uuid.core';
 
@@ -151,7 +152,9 @@ describe('批内唯一性与排序', () => {
     }
   });
 
-  for (const version of UUID_VERSIONS) {
+  const uniqueVersions: UuidVersion[] = ['v1', 'v4', 'v6', 'v7'];
+
+  for (const version of uniqueVersions) {
     it(`${version} 批量 1000 条不重复`, () => {
       const list = generateUuids({
         version,
@@ -164,4 +167,19 @@ describe('批内唯一性与排序', () => {
       expect(new Set(list).size).toBe(1000);
     });
   }
+
+  it('v3 / v5 批量同名结果必然重复，且等于单条函数结果', () => {
+    const namespace = UUID_NAMESPACES.DNS;
+    const name = 'same-name';
+
+    const v3List = generateUuids({ version: 'v3', count: 5, namespace, name });
+    expect(v3List).toHaveLength(5);
+    expect(new Set(v3List).size).toBe(1);
+    expect(v3List[0]).toBe(uuidV3(namespace, name));
+
+    const v5List = generateUuids({ version: 'v5', count: 5, namespace, name });
+    expect(v5List).toHaveLength(5);
+    expect(new Set(v5List).size).toBe(1);
+    expect(v5List[0]).toBe(uuidV5(namespace, name));
+  });
 });

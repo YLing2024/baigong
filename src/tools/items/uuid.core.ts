@@ -506,9 +506,9 @@ export function uuidV7(now: number = Date.now()): string {
  * 批内去重策略：
  * - v1 / v6 维护 100ns 计数，同一毫秒内每次 +1，保证单调且不重复；
  * - v7 在同一毫秒内递增 12 位计数器；
- * - v3 / v5 本质是「命名空间 + 名称」的确定性摘要，同一输入必然得到同一
- *   UUID。为了满足「批量结果唯一」的界面约定，除第一条外给名称追加
- *   `-序号`；单条生成仍严格等于 RFC 4122 对原始名称的结果。
+ * - v3 / v5 由 RFC 决定：结果只取决于「命名空间 + 名称」，同一输入必然
+ *   得到同一个 UUID，因此批量 count > 1 时结果全部相同。这是正确行为，
+ *   不是缺陷；改写名称会产出第三方无法按 RFC 复现的 UUID。
  *
  * count 越界或 v3/v5 命名空间非法时抛错，不静默截断或返回空数组。
  */
@@ -525,10 +525,8 @@ export function generateUuids(options: GenerateUuidsOptions): string[] {
     const namespace = options.namespace ?? '';
     if (!parseUuid(namespace)) throw new TypeError('命名空间必须是合法的 UUID');
     const name = options.name ?? '';
-    for (let i = 0; i < count; i += 1) {
-      const itemName = i === 0 ? name : `${name}-${i}`;
-      results.push(version === 'v3' ? uuidV3(namespace, itemName) : uuidV5(namespace, itemName));
-    }
+    const id = version === 'v3' ? uuidV3(namespace, name) : uuidV5(namespace, name);
+    for (let i = 0; i < count; i += 1) results.push(id);
     return results;
   }
 
