@@ -36,6 +36,7 @@ pnpm install
 pnpm dev        # 本地开发
 pnpm typecheck  # 类型检查
 pnpm lint       # oxlint
+pnpm test       # vitest
 pnpm build      # 产物在 dist/
 ```
 
@@ -43,11 +44,14 @@ pnpm build      # 产物在 dist/
 
 ## 加一个工具
 
-1. 写 `src/tools/items/<id>.tsx`，默认导出一个组件
-2. 在 `src/tools/registry.ts` 的 `TOOLS` 里加一条，`load` 用动态 import
+1. 新建 `src/tools/items/<id>.tsx`，默认导出组件。根节点用 `bg-panel`，
+   共享控件类（`bg-textarea`、`bg-btn` 等）来自 `src/styles/tool.css`。
+2. 同目录新建 `<id>.css`，只写该工具的微调样式，类名统一 `.bg-<id>-*`，
+   并在组件顶部 `import './<id>.css'`。Vite 会把这份 CSS 跟着工具 chunk 一起加载。
+3. 在 `src/tools/registry.ts` 里用 `defineTool()` 注册：
 
 ```ts
-{
+defineTool({
   id: 'my-tool',
   name: '我的工具',
   nameEn: 'My Tool',
@@ -56,10 +60,15 @@ pnpm build      # 产物在 dist/
   keywords: ['关键字', '用于搜索'],
   glyph: '我',
   load: () => import('./items/my-tool'),
-}
+})
 ```
 
-路由用 hash（`#/my-tool`），所以静态托管不需要任何 rewrite 规则。
+`defineTool` 会在编译期校验字段类型与必填的 `id`；开发环境下注册表还会检查
+id 唯一、`glyph` 非空、`summary` 不超过 40 字。
+
+路由用 hash（`#/my-tool`），所以静态托管不需要任何 rewrite 规则。首屏只加载
+目录页，`main.tsx` 在挂载后通过 `requestIdleCallback` 空闲预取全部工具 chunk，
+点击工具时通常已经命中缓存，不会再出现加载占位。
 
 ## 设计
 
