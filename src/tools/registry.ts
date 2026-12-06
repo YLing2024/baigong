@@ -1,13 +1,17 @@
-import type { Tool } from './types';
-
 /**
  * 工具注册表。
  *
- * 新增工具：写一个默认导出的组件，放到 ./items/<id>.tsx，再在这里加一条。
- * load 必须是动态 import，这样首屏只加载目录页，不会把全部工具打进主包。
+ * 职责：集中登记所有工具元数据，导出一致的查询与分类列表；开发期对 id、
+ * glyph、summary 做断言，尽早暴露注册错误。
+ * 边界：注册表不渲染 UI，也不主动预取；预取逻辑在 prefetch.ts。
+ *
+ * 新增工具：写 src/tools/items/<id>.tsx（默认导出组件）和同名 .css，
+ * 再用 defineTool 在这里加一条，load 必须是动态 import。
  */
-export const TOOLS: Tool[] = [
-  {
+import { defineTool, type Tool, type ToolCategory } from './types';
+
+export const TOOLS = [
+  defineTool({
     id: 'json',
     name: 'JSON 格式化',
     nameEn: 'JSON Formatter',
@@ -16,8 +20,8 @@ export const TOOLS: Tool[] = [
     keywords: ['json', 'format', 'beautify', 'minify', '格式化', '压缩', '校验'],
     glyph: 'J',
     load: () => import('./items/json'),
-  },
-  {
+  }),
+  defineTool({
     id: 'base64',
     name: 'Base64 编解码',
     nameEn: 'Base64',
@@ -26,28 +30,28 @@ export const TOOLS: Tool[] = [
     keywords: ['base64', 'b64', 'encode', 'decode', '编码', '解码'],
     glyph: 'B',
     load: () => import('./items/base64'),
-  },
-  {
+  }),
+  defineTool({
     id: 'url',
     name: 'URL 编解码',
     nameEn: 'URL Encode',
-    summary: 'encodeURIComponent / decodeURIComponent，可拆解查询参数。',
+    summary: 'URL 百分号编解码，附查询参数拆解。',
     category: 'encode',
     keywords: ['url', 'uri', 'encode', 'decode', 'percent', '编码', '转义', '参数'],
     glyph: 'U',
     load: () => import('./items/url'),
-  },
-  {
+  }),
+  defineTool({
     id: 'hash',
     name: '哈希计算',
     nameEn: 'Hash',
-    summary: 'SHA-1 / SHA-256 / SHA-384 / SHA-512，纯本地计算。',
+    summary: 'SHA-1 到 SHA-512 摘要，纯本地计算。',
     category: 'dev',
     keywords: ['hash', 'sha', 'sha256', 'md5', 'digest', '摘要', '指纹'],
     glyph: '#',
     load: () => import('./items/hash'),
-  },
-  {
+  }),
+  defineTool({
     id: 'uuid',
     name: 'UUID 生成',
     nameEn: 'UUID',
@@ -56,8 +60,8 @@ export const TOOLS: Tool[] = [
     keywords: ['uuid', 'guid', 'random', 'id', '随机', '唯一'],
     glyph: 'I',
     load: () => import('./items/uuid'),
-  },
-  {
+  }),
+  defineTool({
     id: 'timestamp',
     name: '时间戳转换',
     nameEn: 'Timestamp',
@@ -66,8 +70,8 @@ export const TOOLS: Tool[] = [
     keywords: ['timestamp', 'unix', 'epoch', 'time', '日期', '时间', '时区'],
     glyph: 'T',
     load: () => import('./items/timestamp'),
-  },
-  {
+  }),
+  defineTool({
     id: 'color',
     name: '颜色转换',
     nameEn: 'Color',
@@ -76,8 +80,8 @@ export const TOOLS: Tool[] = [
     keywords: ['color', 'hex', 'rgb', 'hsl', 'contrast', '颜色', '取色', '对比度'],
     glyph: 'C',
     load: () => import('./items/color'),
-  },
-  {
+  }),
+  defineTool({
     id: 'text',
     name: '文本统计',
     nameEn: 'Text Stats',
@@ -86,9 +90,57 @@ export const TOOLS: Tool[] = [
     keywords: ['text', 'count', 'word', 'char', '统计', '字数', '行数'],
     glyph: '文',
     load: () => import('./items/text'),
-  },
+  }),
+] satisfies readonly Tool[];
+
+/** 工具总数，避免目录页等调用方直接数数组。 */
+export const toolCount = TOOLS.length;
+
+/**
+ * 筛选分类的固定顺序。
+ *
+ * 即使某个分类暂时没有工具也保留入口，避免工具增减时筛选条跳动；
+ * 列表本身无重复，满足「去重后的有序列表」。
+ */
+const CATEGORY_ORDER: readonly ToolCategory[] = [
+  'text',
+  'encode',
+  'time',
+  'web',
+  'image',
+  'dev',
 ];
 
+/** 目录页可用的分类，按固定顺序排列。 */
+export const CATEGORIES: readonly ToolCategory[] = CATEGORY_ORDER;
+
+/** 按 id 查找工具；未命中返回 undefined。 */
 export function findTool(id: string): Tool | undefined {
-  return TOOLS.find((t) => t.id === id);
+  return TOOLS.find((tool) => tool.id === id);
+}
+
+/** 开发期注册表自检：只跑一次，生产构建中会被摇掉。 */
+function assertRegistry(tools: readonly Tool[]): void {
+  const ids = new Set<string>();
+  for (const tool of tools) {
+    if (ids.has(tool.id)) {
+      throw new Error(`[baigong] 工具 id 重复：${tool.id}`);
+    }
+    ids.add(tool.id);
+
+    if (!tool.glyph.trim()) {
+      throw new Error(`[baigong] 工具 ${tool.id} 的 glyph 不能为空`);
+    }
+
+    const summaryLength = [...tool.summary].length;
+    if (summaryLength > 40) {
+      throw new Error(
+        `[baigong] 工具 ${tool.id} 的 summary 超过 40 字（${summaryLength}）`,
+      );
+    }
+  }
+}
+
+if (import.meta.env.DEV) {
+  assertRegistry(TOOLS);
 }

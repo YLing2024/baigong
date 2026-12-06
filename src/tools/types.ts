@@ -1,6 +1,22 @@
+/**
+ * 工具类型定义与注册辅助。
+ *
+ * 职责：约束工具元数据、动态模块形状与组件 props，并提供 defineTool 做
+ * 编译期校验。这里不包含任何具体工具实现。
+ * 边界：运行期校验（id 唯一、summary 长度）放在 registry.ts，避免类型文件
+ * 依赖注册表。
+ */
 import type { ComponentType } from 'react';
 
 export type ToolCategory = 'text' | 'encode' | 'time' | 'web' | 'image' | 'dev';
+
+/** 工具组件接收的 props。当前工具都无 props，保留扩展位。 */
+export type ToolProps = Record<never, never>;
+
+/** 动态 import 的模块形状；load 的返回值必须满足它。 */
+export interface ToolModule {
+  default: ComponentType<ToolProps>;
+}
 
 export interface Tool {
   /** URL 片段，也是注册表里的唯一键 */
@@ -18,14 +34,20 @@ export interface Tool {
   glyph: string;
   /** 懒加载组件 */
   load: () => Promise<ToolModule>;
+  /** 可选版本号，用于标记工具实现迭代 */
+  version?: string;
+  /** 标记为废弃；目录仍展示，方便用户迁移 */
+  deprecated?: boolean;
 }
 
-/** 工具组件接收的 props。当前工具都无 props，保留扩展位。 */
-export type ToolProps = Record<never, never>;
-
-/** 动态 import 的模块形状；load 的返回值必须满足它。 */
-export interface ToolModule {
-  default: ComponentType<ToolProps>;
+/**
+ * 注册一个工具定义。
+ *
+ * 用 const 类型参数保留 id / category 的字面量，id 为 Tool 的必填字段，
+ * 漏写或写错类型会在注册表处直接报错。运行期不会做任何转换。
+ */
+export function defineTool<const T extends Tool>(tool: T): T {
+  return tool;
 }
 
 export const CATEGORY_LABEL: Record<ToolCategory, string> = {

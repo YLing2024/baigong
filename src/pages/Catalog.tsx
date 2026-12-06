@@ -6,19 +6,11 @@
  * 边界：不处理路由；卡片只写 `#/<id>` 链接，由 Router 订阅变化。
  */
 import { useMemo, useState } from 'react';
-import { TOOLS } from '../tools/registry';
+import { CATEGORIES, TOOLS, toolCount } from '../tools/registry';
 import { CATEGORY_LABEL, type ToolCategory } from '../tools/types';
 import '../styles/catalog.css';
 
-const CATEGORIES: (ToolCategory | 'all')[] = [
-  'all',
-  'text',
-  'encode',
-  'time',
-  'web',
-  'image',
-  'dev',
-];
+const FILTERS: (ToolCategory | 'all')[] = ['all', ...CATEGORIES];
 
 export function Catalog() {
   const [query, setQuery] = useState('');
@@ -62,12 +54,12 @@ export function Catalog() {
           />
         </label>
         <span className="bg-count">
-          {list.length} / {TOOLS.length}
+          {list.length} / {toolCount}
         </span>
       </div>
 
       <div className="bg-chips">
-        {CATEGORIES.map((c) => (
+        {FILTERS.map((c) => (
           <button
             key={c}
             className="bg-chip"
