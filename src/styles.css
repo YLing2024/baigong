@@ -1,0 +1,457 @@
+.shell {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 72px;
+}
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 0 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand svg {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-cn {
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.brand-en {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.28em;
+  color: var(--ochre);
+  margin-top: 2px;
+}
+
+.topbar-spacer {
+  flex: 1;
+}
+
+.icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  color: var(--text-dim);
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--ochre);
+  background: color-mix(in srgb, var(--ochre) 8%, transparent);
+}
+
+/* ---------- 标题区 ---------- */
+.hero {
+  padding: 22px 0 34px;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero h1 {
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 40px;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-dim);
+  max-width: 62ch;
+}
+
+.hero .accent {
+  color: var(--ochre);
+}
+
+/* ---------- 搜索 ---------- */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 18px;
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.search:focus-within {
+  border-color: var(--ochre);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ochre) 14%, transparent);
+}
+
+.search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: none;
+  padding: 12px 0;
+  font-size: 15px;
+}
+
+.search input::placeholder {
+  color: var(--text-dim);
+}
+
+.search svg {
+  color: var(--text-dim);
+  flex: none;
+}
+
+.count {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ---------- 分类 ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-dim);
+  transition: all 0.15s;
+}
+
+.chip:hover {
+  color: var(--text);
+  border-color: var(--ochre);
+}
+
+.chip[data-active='true'] {
+  background: var(--ochre);
+  border-color: var(--ochre);
+  color: #fffdf8;
+  font-weight: 600;
+}
+
+/* ---------- 工具网格 ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s, box-shadow 0.16s;
+  text-align: left;
+  width: 100%;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ochre) 55%, var(--line));
+  box-shadow: 0 2px 4px rgba(23, 26, 33, 0.06), 0 14px 34px rgba(23, 26, 33, 0.1);
+}
+
+.card-glyph {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ochre) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ochre) 34%, transparent);
+  color: var(--ochre);
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.card-title {
+  font-size: 15.5px;
+  font-weight: 650;
+  margin: 0 0 3px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.card-title small {
+  font-family: ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-dim);
+}
+
+.empty {
+  padding: 56px 0;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 14.5px;
+}
+
+/* ---------- 工具详情页 ---------- */
+.detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0 18px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  padding: 7px 12px 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.back:hover {
+  color: var(--text);
+  border-color: var(--ochre);
+}
+
+.detail-title {
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 6px 0 6px;
+}
+
+.detail-sub {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0 0 26px;
+}
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+/* ---------- 通用控件 ---------- */
+.field-label {
+  display: block;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 7px;
+}
+
+.textarea,
+.input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.textarea {
+  min-height: 190px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.input:focus,
+.textarea:focus {
+  border-color: var(--ochre);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ochre) 14%, transparent);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.row + .row {
+  margin-top: 14px;
+}
+
+.btn {
+  padding: 9px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--text);
+  background: var(--bg);
+  transition: all 0.15s;
+}
+
+.btn:hover {
+  border-color: var(--ochre);
+  color: var(--ochre);
+}
+
+.btn-primary {
+  background: var(--ochre);
+  border-color: var(--ochre);
+  color: #fffdf8;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--ochre) 88%, #000);
+  color: #fffdf8;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 14px;
+}
+
+.stat .k {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.stat .v {
+  font-family: ui-monospace, monospace;
+  font-size: 21px;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.err {
+  color: #c4453a;
+  font-size: 13px;
+  margin-top: 10px;
+  font-family: ui-monospace, monospace;
+}
+
+.ok-hint {
+  color: var(--ochre);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* ---------- 页脚 ---------- */
+.footer {
+  margin-top: auto;
+  padding: 28px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--text-dim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+}
+
+.footer a:hover {
+  color: var(--ochre);
+}
+
+.footer .dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+  .shell {
+    padding: 0 16px 56px;
+  }
+  .hero h1 {
+    font-size: 30px;
+  }
+  .hero {
+    padding: 14px 0 26px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .brand-cn {
+    font-size: 19px;
+  }
+}

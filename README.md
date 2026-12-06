@@ -1,0 +1,73 @@
+# 百工 · Baigong
+
+一个在浏览器里就能用的工具集合。所有计算在本地完成，**没有任何数据被上传**。
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-c08a3e.svg)](LICENSE)
+[![React](https://img.shields.io/badge/React-19-171a21.svg)](https://react.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-171a21.svg)](https://vite.dev)
+
+> 百工之事，皆圣人之作也。 ——《周礼·考工记》
+
+## 为什么
+
+在线工具站大多要先登录、要上传、页面上堆满广告。百工只做三件事：
+
+1. **纯本地** —— 计算都在你的浏览器里跑，抓包也看不到请求体
+2. **零依赖后端** —— 纯静态站点，扔到任何静态托管上就能用
+3. **快** —— 首屏只有一个目录页，工具按需加载
+
+## 现有的工具
+
+| 工具 | 说明 |
+|---|---|
+| JSON 格式化 | 格式化、压缩、校验，报错带行列号 |
+| Base64 编解码 | 完整支持 UTF-8，多行输入 |
+| URL 编解码 | encodeURIComponent / decodeURIComponent，附查询参数拆解 |
+| 哈希计算 | SHA-1 / SHA-256 / SHA-384 / SHA-512 |
+| UUID 生成 | 批量 v4，可选去连字符、大写、前缀 |
+| 时间戳转换 | 秒/毫秒自动识别，多时区对照 |
+| 颜色转换 | HEX / RGB / HSL 互转 + WCAG 对比度 |
+| 文本统计 | 字符、词、行、字节、预计阅读时长 |
+
+## 开发
+
+```bash
+pnpm install
+pnpm dev        # 本地开发
+pnpm typecheck  # 类型检查
+pnpm lint       # oxlint
+pnpm build      # 产物在 dist/
+```
+
+产物是纯静态文件，`base: './'` 意味着它可以挂在任意路径下。
+
+## 加一个工具
+
+1. 写 `src/tools/items/<id>.tsx`，默认导出一个组件
+2. 在 `src/tools/registry.ts` 的 `TOOLS` 里加一条，`load` 用动态 import
+
+```ts
+{
+  id: 'my-tool',
+  name: '我的工具',
+  nameEn: 'My Tool',
+  summary: '一句话说明它做什么。',
+  category: 'dev',
+  keywords: ['关键字', '用于搜索'],
+  glyph: '我',
+  load: () => import('./items/my-tool'),
+}
+```
+
+路由用 hash（`#/my-tool`），所以静态托管不需要任何 rewrite 规则。
+
+## 设计
+
+- 配色：墨 `#171A21` / 赭 `#C08A3E` / 纸 `#F5F0E6`
+- 标志：双环 + 四方刻线 + 「百工」竖排（徽章式）
+- 字体：正文用无衬线，标题用衬线（Noto Serif CJK）
+- 深浅色跟随系统，可手动切换并记忆
+
+## License
+
+MIT

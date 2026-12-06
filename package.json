@@ -1,0 +1,36 @@
+{
+  "name": "baigong",
+  "private": false,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "百工 — 浏览器里就能用的工具集合。All tools run locally, nothing is uploaded.",
+  "license": "MIT",
+  "homepage": "https://baigong.zhangyunling.cn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YLing2024/baigong.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "lint": "oxlint src"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.0"
+  }
+}
