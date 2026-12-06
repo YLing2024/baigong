@@ -74,13 +74,15 @@ defineTool({
 `defineTool` 会在编译期校验字段类型与必填的 `id`；开发环境下注册表还会检查
 id 唯一、`glyph` 非空、`summary` 不超过 40 字。
 
-路由用 hash（`#/my-tool`），所以静态托管不需要任何 rewrite 规则。
+路由用路径（`/my-tool`），静态托管需要把未命中的路径回落到 `index.html`
+（本仓库的 nginx 用 `try_files $uri $uri/ /index.html`），前端自己解析
+`location.pathname`；不引入路由库。旧的 `#/my-tool` 链接会自动迁移到路径。
 
 ### 加载策略
 
 首屏只加载目录页。`main.tsx` 在挂载后通过 `requestIdleCallback` 空闲预取全部
 工具 chunk（8 个合计约 18 KB），点开工具时通常已经命中缓存，直接同步渲染。
-直接访问 `#/<id>` 深链时，当前工具会在 `render()` 之前就发起请求，不等空闲队列，
+直接访问 `/<id>` 深链时，当前工具会在 `render()` 之前就发起请求，不等空闲队列，
 避免首帧先画骨架再补内容的闪动。
 
 未命中缓存时显示的是与面板结构相近的骨架屏（`ToolSkeleton`），不是文字占位。
