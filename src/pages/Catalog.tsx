@@ -3,9 +3,10 @@
  *
  * 职责：搜索、分类筛选、工具卡片网格。数据全部来自注册表，本身不加载
  * 任何工具 chunk。
- * 边界：不处理路由；卡片只写 `#/<id>` 链接，由 Router 订阅变化。
+ * 边界：不实现路由；卡片保留原生链接写 `/<id>`，普通左键交给 Router 拦截。
  */
 import { useMemo, useState } from 'react';
+import { handleRouteClick, toolHref } from '../app/Router';
 import { CATEGORIES, TOOLS, toolCount } from '../tools/registry';
 import { CATEGORY_LABEL, type ToolCategory } from '../tools/types';
 import { FavoriteStar } from '../favorites/FavoriteStar';
@@ -87,7 +88,12 @@ export function Catalog() {
       ) : (
         <div className="bg-grid">
           {list.map((t) => (
-            <a key={t.id} className="bg-card" href={`#/${t.id}`}>
+            <a
+              key={t.id}
+              className="bg-card"
+              href={toolHref(t.id)}
+              onClick={(event) => handleRouteClick(event, t.id)}
+            >
               <FavoriteStar toolId={t.id} />
               <span className="bg-card-glyph">{t.glyph}</span>
               <span className="bg-card-body">

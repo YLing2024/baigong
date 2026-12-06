@@ -13,7 +13,7 @@ import { FavoritesProvider } from '../favorites/FavoritesContext';
 import { Catalog } from '../pages/Catalog';
 import { ToolPage } from '../pages/ToolPage';
 import { findTool } from '../tools/registry';
-import { useRoute } from './Router';
+import { handleRouteClick, toolHref, useRoute } from './Router';
 
 export default function App() {
   const route = useRoute();
@@ -27,7 +27,11 @@ export default function App() {
     <FavoritesProvider>
       <div className="bg-shell">
         <header className="bg-topbar">
-          <a className="bg-brand" href="#/">
+          <a
+            className="bg-brand"
+            href={toolHref('')}
+            onClick={(event) => handleRouteClick(event, '')}
+          >
             <Logo />
             <span className="bg-brand-text">
               <span className="bg-brand-cn">百工</span>
