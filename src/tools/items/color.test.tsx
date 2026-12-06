@@ -3,7 +3,8 @@
  * 颜色工具测试。
  *
  * 覆盖导出的纯函数（HEX 解析、HEX/RGB 往返、WCAG 对比度）与组件接线：
- * HEX 输入联动色块和 RGB/HSL 文本、非法输入进入错误态、antd 取色触发器挂载。
+ * HEX 输入联动色块和 RGB/HSL 文本、非法输入进入错误态、antd 取色触发器挂载，
+ * 以及取色面板跟随 `context.isDark` 切换 antd 深/浅色令牌、预设色提交。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -26,6 +27,16 @@ beforeEach(() => {
     removeEventListener: () => {},
     dispatchEvent: () => false,
   }));
+  // antd 的浮层与滑块用 ResizeObserver 测量尺寸；jsdom 未实现，补空实现即可，
+  // 面板结构不会因此缺失。
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
 });
 
 afterEach(() => {
@@ -106,5 +117,68 @@ describe('ColorTool', () => {
   it('挂载 antd 取色触发器', () => {
     render(createElement(ColorTool));
     expect(document.querySelector('.ant-color-picker-trigger')).not.toBeNull();
+  });
+});
+
+/**
+ * 点开取色面板，返回挂到 body 上的面板根节点。
+ *
+ * antd Popover 在点击后同步挂载（动画只影响类名），因此可以直接断言。
+ */
+function openPickerPanel(): HTMLElement {
+  const trigger = document.querySelector('.ant-color-picker-trigger');
+  if (!(trigger instanceof HTMLElement)) throw new Error('找不到取色器触发器');
+  fireEvent.click(trigger);
+  const panel = document.querySelector('.ant-color-picker-panel');
+  if (!(panel instanceof HTMLElement)) throw new Error('取色面板没有弹出');
+  return panel;
+}
+
+/**
+ * 读取取色浮层上某个 antd CSS 变量的生效值。
+ *
+ * antd v6 默认开启 CSS 变量模式，主题令牌以变量形式声明在 `.ant-popover` 上；
+ * jsdom 的 getComputedStyle 能解析同文档 style 标签里的自定义属性，所以这里
+ * 读到的就是当前算法产出的值，而不是写死的常量。
+ */
+function pickerVar(panel: HTMLElement, name: string): string {
+  const popover = panel.closest('.ant-popover');
+  if (!(popover instanceof HTMLElement)) throw new Error('找不到取色浮层');
+  return getComputedStyle(popover).getPropertyValue(name).trim();
+}
+
+describe('ColorTool 主题', () => {
+  it('深色上下文让 antd 弹出层切到深色令牌，浅色上下文用默认令牌', () => {
+    const dark = render(<ColorTool context={{ isDark: true }} />);
+    const darkPanel = openPickerPanel();
+    // 以下具体值来自 antd 6.7.2 的 darkAlgorithm：colorBgElevated = #1f1f1f。
+    expect(pickerVar(darkPanel, '--ant-color-bg-elevated')).toBe('#1f1f1f');
+    expect(pickerVar(darkPanel, '--ant-color-text')).toBe('rgba(255,255,255,0.85)');
+    dark.unmount();
+
+    const light = render(<ColorTool context={{ isDark: false }} />);
+    const lightPanel = openPickerPanel();
+    // defaultAlgorithm：colorBgElevated = #ffffff。两次渲染的值必须不同。
+    expect(pickerVar(lightPanel, '--ant-color-bg-elevated')).toBe('#ffffff');
+    expect(pickerVar(lightPanel, '--ant-color-text')).toBe('rgba(0,0,0,0.88)');
+    light.unmount();
+  });
+});
+
+describe('ColorTool 取色提交', () => {
+  it('点选预设色后把该色提交到 HEX 输入框', () => {
+    const { container } = render(createElement(ColorTool));
+    openPickerPanel();
+
+    const swatches = document.querySelectorAll('.ant-color-picker-presets-color');
+    expect(swatches).toHaveLength(5);
+    const black = swatches[4];
+    if (!(black instanceof HTMLElement)) throw new Error('找不到第五个预设色');
+    fireEvent.click(black);
+
+    const input = container.querySelector('#color-in');
+    if (!(input instanceof HTMLInputElement)) throw new Error('找不到 HEX 输入框');
+    expect(input.value).toBe('#000000');
+    expect(container.querySelector('.bg-color-swatch')).not.toBeNull();
   });
 });

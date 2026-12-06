@@ -6,7 +6,8 @@
  * HEX 字符串是唯一事实来源，其余数值全部由它派生。
  */
 import { useMemo, useState } from 'react';
-import { ColorPicker } from 'antd';
+import { ColorPicker, ConfigProvider, theme } from 'antd';
+import type { ColorPickerProps } from 'antd';
 import './color.css';
 
 /** 8 位 sRGB 三通道颜色，通道取值范围 0–255。 */
@@ -89,20 +90,46 @@ export function contrast(a: RGB, b: RGB): number {
 const WHITE: RGB = { r: 255, g: 255, b: 255 };
 const BLACK: RGB = { r: 0, g: 0, b: 0 };
 
-/** 预设只给站点既有色与黑白，避免在面板里堆一整墙推荐色。 */
-const PRESET_COLORS = ['#C08A3E', '#171A21', '#F5F0E6', '#FFFFFF', '#000000'];
+/**
+ * 预设只给站点既有色与黑白，避免在面板里堆一整墙推荐色。
+ *
+ * 提到模块级以保持引用稳定，避免每次渲染都让 antd 重新处理一份新数组；
+ * 类型取自 ColorPickerProps，antd 包入口未单独导出 PresetsItem。
+ */
+const PRESETS: NonNullable<ColorPickerProps['presets']> = [
+  { label: '常用', colors: ['#C08A3E', '#171A21', '#F5F0E6', '#FFFFFF', '#000000'] },
+];
 
 const DEFAULT_HEX = '#C08A3E';
+
+/** ToolHost 注入的上下文；`isDark` 随 `<html data-theme>` 变化。 */
+export interface ColorToolProps {
+  /** 站点是否为深色主题；缺省按浅色处理，便于单独渲染与测试。 */
+  context?: { isDark: boolean };
+}
 
 /**
  * 颜色工具面板。
  *
  * `hex` 是提交态（驱动统计与 HEX 输入框），`pickerHex` 是取色器草稿态：
  * 拖动过程中只更新草稿，松手/确认后才回写 `hex`，避免输入框被刷成半成品值。
+ *
+ * 面板其余部分是站点原生样式，只有 ColorPicker 外面包了 ConfigProvider，
+ * 让 antd 弹出层跟随深浅色，同时不把 antd 变量扩散到统计块。
  */
-export default function ColorTool() {
+export default function ColorTool({ context }: ColorToolProps = {}) {
   const [hex, setHex] = useState(DEFAULT_HEX);
   const [pickerHex, setPickerHex] = useState(DEFAULT_HEX);
+  const isDark = context?.isDark ?? false;
+
+  /**
+   * 主题对象按 isDark 缓存：antd 的 ConfigProvider 以 theme 引用为依赖，
+   * 每次渲染新建对象会重复做一遍主题合并。
+   */
+  const antdTheme = useMemo(
+    () => ({ algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm }),
+    [isDark],
+  );
 
   const rgb = useMemo(() => hexToRgb(hex), [hex]);
   const hsl = rgb ? rgbToHsl(rgb) : null;
@@ -116,26 +143,39 @@ export default function ColorTool() {
     if (parsed) setPickerHex(rgbToHex(parsed).toUpperCase());
   };
 
+  /** 取色过程中的草稿值：只驱动取色器自身，不动统计区。 */
+  const handlePickerChange: NonNullable<ColorPickerProps['onChange']> = (color) => {
+    setPickerHex('#' + color.toHex().toUpperCase());
+  };
+
+  /**
+   * 松手 / 选中预设后才提交到 `hex`。
+   *
+   * 草稿态已由 onChange 同步到同一值（antd 对预设点击也会先发 onChange），
+   * 这里不重复写 pickerHex，避免一次操作触发两轮 setState。
+   */
+  const handlePickerComplete: NonNullable<ColorPickerProps['onChangeComplete']> = (color) => {
+    setHex('#' + color.toHex().toUpperCase());
+  };
+
   return (
     <div className="bg-panel">
       <label className="bg-field-label" htmlFor="color-in">
         HEX
       </label>
       <div className="bg-row">
-        <ColorPicker
-          value={pickerHex}
-          onChange={(color) => setPickerHex('#' + color.toHex().toUpperCase())}
-          onChangeComplete={(color) => {
-            const next = '#' + color.toHex().toUpperCase();
-            setPickerHex(next);
-            setHex(next);
-          }}
-          disabledAlpha
-          showText
-          size="middle"
-          presets={[{ label: '常用', colors: PRESET_COLORS }]}
-          aria-label="取色器"
-        />
+        <ConfigProvider theme={antdTheme}>
+          <ColorPicker
+            value={pickerHex}
+            onChange={handlePickerChange}
+            onChangeComplete={handlePickerComplete}
+            disabledAlpha
+            showText
+            size="middle"
+            presets={PRESETS}
+            aria-label="取色器"
+          />
+        </ConfigProvider>
         <input
           id="color-in"
           className="bg-input bg-color-hex"
