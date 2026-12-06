@@ -2,8 +2,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // 相对路径：产物可挂在任意子路径下，不需要额外配 base。
-  base: './',
+  // 线上挂在域名根：资源必须用 /assets/* 绝对路径，否则 /json 这类深链会去
+  // /json/assets/* 找文件。静态服务器负责把未知路径回落到 index.html。
+  base: '/',
   plugins: [react()],
   build: {
     target: 'es2022',
