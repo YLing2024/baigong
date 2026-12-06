@@ -4,12 +4,6 @@
  * 只允许出现 .bg-color-* 选择器；共享控件样式在 styles/tool.css。
  * 色块背景由组件运行时写入，避免把动态颜色塞进静态 CSS。
  */
-.bg-color-picker {
-  width: 54px;
-  height: 44px;
-  padding: 4px;
-}
-
 .bg-color-hex {
   flex: 1;
   min-width: 140px;
