@@ -66,9 +66,44 @@ defineTool({
 `defineTool` 会在编译期校验字段类型与必填的 `id`；开发环境下注册表还会检查
 id 唯一、`glyph` 非空、`summary` 不超过 40 字。
 
-路由用 hash（`#/my-tool`），所以静态托管不需要任何 rewrite 规则。首屏只加载
-目录页，`main.tsx` 在挂载后通过 `requestIdleCallback` 空闲预取全部工具 chunk，
-点击工具时通常已经命中缓存，不会再出现加载占位。
+路由用 hash（`#/my-tool`），所以静态托管不需要任何 rewrite 规则。
+
+### 加载策略
+
+首屏只加载目录页。`main.tsx` 在挂载后通过 `requestIdleCallback` 空闲预取全部
+工具 chunk（8 个合计约 18 KB），点开工具时通常已经命中缓存，直接同步渲染。
+直接访问 `#/<id>` 深链时，当前工具会在 `render()` 之前就发起请求，不等空闲队列，
+避免首帧先画骨架再补内容的闪动。
+
+未命中缓存时显示的是与面板结构相近的骨架屏（`ToolSkeleton`），不是文字占位。
+
+### 公共能力
+
+平台能力不要在各工具里重复实现，统一放 `src/lib/`：
+
+| 能力 | 位置 | 说明 |
+|---|---|---|
+| 复制到剪贴板 | `lib/clipboard.ts` + `components/CopyButton.tsx` | 自动回退 `execCommand`，失败不抛错，点击后短暂显示「已复制」 |
+
+用法：
+
+```tsx
+import { CopyButton } from '../../components/CopyButton';
+
+<CopyButton text={output} />              // 默认「复制结果」
+<CopyButton text={list.join('\n')} label="复制全部" />
+```
+
+工具需要感知主题时，可以声明 props：
+
+```tsx
+export default function MyTool({ context }: ToolProps) {
+  const dark = context?.isDark ?? false;
+  // …
+}
+```
+
+不需要就完全不写参数——宿主传了多余的 props，对现有工具没有任何影响。
 
 ## 设计
 

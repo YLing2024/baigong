@@ -1,3 +1,4 @@
+import { CopyButton } from '../../components/CopyButton';
 import { useState } from 'react';
 import './json.css';
 
@@ -29,10 +30,6 @@ export default function JsonTool() {
     }
   }
 
-  async function copy() {
-    if (!output) return;
-    await navigator.clipboard.writeText(output);
-  }
 
   return (
     <div className="bg-panel">
@@ -54,9 +51,7 @@ export default function JsonTool() {
         <button className="bg-btn" onClick={() => run('minify')}>
           压缩
         </button>
-        <button className="bg-btn" onClick={copy}>
-          复制结果
-        </button>
+        <CopyButton text={output} />
         <button
           className="bg-btn"
           onClick={() => {

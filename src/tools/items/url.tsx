@@ -1,3 +1,4 @@
+import { CopyButton } from '../../components/CopyButton';
 import { useMemo, useState } from 'react';
 import './url.css';
 
@@ -47,12 +48,7 @@ export default function UrlTool() {
         <button className="bg-btn" onClick={() => run('dec')}>
           decodeURIComponent
         </button>
-        <button
-          className="bg-btn"
-          onClick={async () => output && navigator.clipboard.writeText(output)}
-        >
-          复制结果
-        </button>
+        <CopyButton text={output} />
       </div>
       {error && <div className="bg-err">{error}</div>}
       {output && (

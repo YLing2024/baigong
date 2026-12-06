@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 · 无此器 · 百工</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#171A21" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; }
+      body {
+        background: #f5f0e6;
+        color: #171a21;
+        font-family: 'Noto Sans CJK SC', 'Source Han Sans SC', -apple-system,
+          BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+        -webkit-font-smoothing: antialiased;
+        display: grid;
+        place-items: center;
+        padding: 32px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background-image: repeating-linear-gradient(
+          135deg,
+          transparent 0 22px,
+          rgba(192, 138, 62, 0.05) 22px 23px
+        );
+      }
+      main {
+        position: relative;
+        max-width: 560px;
+        width: 100%;
+        text-align: center;
+      }
+      .badge {
+        width: 96px;
+        height: 96px;
+        margin: 0 auto 30px;
+        display: block;
+      }
+      .code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        letter-spacing: 0.34em;
+        color: #c08a3e;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+        font-size: 44px;
+        line-height: 1.25;
+        margin: 0 0 14px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+      }
+      p {
+        margin: 0 auto 34px;
+        font-size: 15px;
+        line-height: 1.85;
+        color: #6f6d64;
+        max-width: 40ch;
+      }
+      .path {
+        font-family: ui-monospace, monospace;
+        font-size: 12.5px;
+        color: #8b8a80;
+        background: rgba(23, 26, 33, 0.045);
+        border: 1px solid rgba(23, 26, 33, 0.09);
+        border-radius: 8px;
+        padding: 9px 13px;
+        margin: 0 0 30px;
+        word-break: break-all;
+        display: none;
+      }
+      .path[data-show='true'] { display: inline-block; }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 10px;
+        background: #171a21;
+        color: #f5f0e6;
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.18s;
+      }
+      .back:hover { background: #c08a3e; }
+      .back svg { flex: none; }
+      footer {
+        margin-top: 44px;
+        font-size: 12px;
+        color: #a3a196;
+        letter-spacing: 0.02em;
+      }
+      footer a { color: #8b8a80; text-decoration: none; }
+      footer a:hover { color: #c08a3e; }
+      @media (max-width: 520px) {
+        h1 { font-size: 34px; }
+        .badge { width: 78px; height: 78px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <svg class="badge" viewBox="0 0 200 200" role="img" aria-label="百工">
+        <rect width="200" height="200" rx="44" fill="#171A21" />
+        <circle cx="100" cy="100" r="72" fill="none" stroke="#F5F0E6" stroke-opacity=".28" stroke-width="2" />
+        <circle cx="100" cy="100" r="60" fill="none" stroke="#C08A3E" stroke-width="4" stroke-dasharray="6 9" />
+        <g stroke="#F5F0E6" stroke-opacity=".35" stroke-width="2" stroke-linecap="round">
+          <path d="M100 22v12" /><path d="M100 166v12" />
+          <path d="M22 100h12" /><path d="M166 100h12" />
+        </g>
+        <text x="100" y="96" text-anchor="middle" font-family="'Noto Serif CJK SC','Songti SC',serif"
+              font-size="44" font-weight="600" fill="#F5F0E6">百</text>
+        <text x="100" y="146" text-anchor="middle" font-family="'Noto Serif CJK SC','Songti SC',serif"
+              font-size="44" font-weight="600" fill="#F5F0E6">工</text>
+      </svg>
+
+      <div class="code">ERROR 404</div>
+      <h1>无此器</h1>
+      <p>这一页不在百工的工具架上。可能是地址打错了，也可能是这个工具还没做出来。</p>
+      <div class="path" id="path"></div>
+
+      <a class="back" href="https://tool.zhangyunling.cn/">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        回到工具目录
+      </a>
+
+      <footer>百工 · Baigong &nbsp;·&nbsp; <a href="https://github.com/YLing2024/baigong">GitHub</a></footer>
+    </main>
+
+    <script>
+      // 把用户访问的路径显示出来，方便判断是打错还是旧链接。
+      try {
+        var p = location.pathname + location.search;
+        if (p && p !== '/') {
+          var el = document.getElementById('path');
+          el.textContent = p;
+          el.dataset.show = 'true';
+        }
+      } catch (e) {}
+    </script>
+  </body>
+</html>

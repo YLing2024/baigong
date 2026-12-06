@@ -1,3 +1,4 @@
+import { CopyButton } from '../../components/CopyButton';
 import { useState } from 'react';
 import './uuid.css';
 
@@ -71,12 +72,7 @@ export default function UuidTool() {
         <button className="bg-btn bg-btn-primary" onClick={() => run()}>
           生成
         </button>
-        <button
-          className="bg-btn"
-          onClick={async () => list.length && navigator.clipboard.writeText(list.join('\n'))}
-        >
-          复制全部
-        </button>
+        <CopyButton text={list.join('\n')} label="复制全部" />
         <button className="bg-btn" onClick={() => setList([])}>
           清空
         </button>

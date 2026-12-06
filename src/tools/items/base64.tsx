@@ -1,3 +1,4 @@
+import { CopyButton } from '../../components/CopyButton';
 import { useState } from 'react';
 import './base64.css';
 
@@ -52,12 +53,7 @@ export default function Base64Tool() {
         <button className="bg-btn" onClick={() => run('dec')}>
           ← 解码
         </button>
-        <button
-          className="bg-btn"
-          onClick={async () => output && navigator.clipboard.writeText(output)}
-        >
-          复制结果
-        </button>
+        <CopyButton text={output} />
         <button
           className="bg-btn"
           onClick={() => {

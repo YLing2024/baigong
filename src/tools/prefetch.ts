@@ -71,6 +71,25 @@ type IdleWindow = Window & {
   ) => number;
 };
 
+/**
+ * 读取当前 hash 指向的工具并立即加载。
+ *
+ * 直接打开 `#/json` 这类深链时，用户唯一会看到的就是这一个工具。如果它也
+ * 排队等空闲回调，首屏会先渲染骨架再补上——白闪一下。这里在首帧前就发起
+ * 请求，让首次渲染尽量直接命中缓存。没有工具路由（停在目录页）时什么都不做。
+ */
+export function prefetchRouteTool(tools: readonly Tool[] = TOOLS): void {
+  if (typeof window === 'undefined') return;
+  const id = (window.location.hash || '').replace(/^#\/?/, '').split('?')[0];
+  if (!id) return;
+  const tool = tools.find((item) => item.id === id);
+  if (!tool) return;
+  // 失败交给 ToolHost 的 Suspense 兜底，这里只负责尽早发起请求。
+  void loadToolModule(tool).catch(() => {
+    /* 深链预取是尽力而为。 */
+  });
+}
+
 /** 浏览器空闲时预取全部工具；不支持 requestIdleCallback 时退回 200ms 定时器。 */
 export function prefetchAllTools(tools: readonly Tool[] = TOOLS): void {
   const run = () => {

@@ -10,8 +10,22 @@ import type { ComponentType } from 'react';
 
 export type ToolCategory = 'text' | 'encode' | 'time' | 'web' | 'image' | 'dev';
 
-/** 工具组件接收的 props。当前工具都无 props，保留扩展位。 */
-export type ToolProps = Record<never, never>;
+/**
+ * 工具运行上下文。
+ *
+ * 工具本身不该关心宿主怎么渲染，但有些工具需要知道「现在是深色还是浅色」
+ * （例如 canvas 绘图、色板预览）。宿主通过 props 注入，工具按需取用，
+ * 不取用就完全无感——这样以后加这类工具不必改宿主。
+ */
+export interface ToolContext {
+  /** 当前是否深色主题 */
+  isDark: boolean;
+}
+
+/** 工具组件接收的 props。全部可选，现有工具可以完全不声明参数。 */
+export interface ToolProps {
+  context?: ToolContext;
+}
 
 /** 动态 import 的模块形状；load 的返回值必须满足它。 */
 export interface ToolModule {
