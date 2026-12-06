@@ -76,7 +76,7 @@ id 唯一、`glyph` 非空、`summary` 不超过 40 字。
 
 路由用路径（`/my-tool`），静态托管需要把未命中的路径回落到 `index.html`
 （本仓库的 nginx 用 `try_files $uri $uri/ /index.html`），前端自己解析
-`location.pathname`；不引入路由库。旧的 `#/my-tool` 链接会自动迁移到路径。
+`location.pathname`；不引入路由库。旧的 hash 工具链接会自动迁移到路径。
 
 ### 加载策略
 
