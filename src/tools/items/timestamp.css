@@ -2,6 +2,7 @@
  * 时间戳工具专属微调。
  *
  * 只允许出现 .bg-ts-* 选择器；共享控件样式在 styles/tool.css。
+ * 这里只负责日期/时间选择器的排布与结果区间距，不覆盖共享控件的颜色与字号。
  */
 .bg-ts-now {
   margin-bottom: 16px;
@@ -26,7 +27,28 @@
   border-top: 1px solid var(--line);
 }
 
-.bg-ts-date-input {
-  flex: 1;
-  min-width: 200px;
+/* 两个选择器等宽平铺；min-width: 0 让原生控件的固有宽度可以被压缩，
+   否则窄屏上会撑破面板。 */
+.bg-ts-field {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.bg-ts-input {
+  min-width: 0;
+}
+
+.bg-ts-date-out {
+  margin-top: 14px;
+}
+
+.bg-ts-copy {
+  margin-top: 10px;
+}
+
+/* ≤480px 时改为上下排列，保证日期与时间控件各自占满一行、不溢出容器。 */
+@media (max-width: 480px) {
+  .bg-ts-field {
+    flex-basis: 100%;
+  }
 }
