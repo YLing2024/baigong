@@ -110,13 +110,7 @@ export function navigate(id: string): void {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
-/**
- * `<a>` 点击的统一入口。
- *
- * 只接管普通左键；meta/ctrl/shift/alt 与中键保留浏览器的新标签页、新窗口
- * 语义，右键菜单也不受影响。卡片内的收藏按钮会先 preventDefault，这里
- * 据此跳过，避免点收藏时顺带跳转。
- */
+/** 只取点击处理需要的字段，React 合成事件与原生 MouseEvent 都结构兼容。 */
 type RouteClickEvent = Pick<
   MouseEvent,
   | 'button'
@@ -128,6 +122,13 @@ type RouteClickEvent = Pick<
   | 'preventDefault'
 >;
 
+/**
+ * `<a>` 点击的统一入口。
+ *
+ * 只接管普通左键；meta/ctrl/shift/alt 与中键保留浏览器的新标签页、新窗口
+ * 语义，右键菜单也不受影响。卡片内的收藏按钮会先 preventDefault，这里
+ * 据此跳过，避免点收藏时顺带跳转。
+ */
 export function handleRouteClick(event: RouteClickEvent, id: string): void {
   if (event.defaultPrevented) return;
   if (
