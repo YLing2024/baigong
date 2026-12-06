@@ -21,6 +21,22 @@
   width: 130px;
 }
 
+.bg-uuid-version {
+  width: 88px;
+}
+
+.bg-uuid-namespace {
+  width: 104px;
+}
+
+.bg-uuid-custom-ns {
+  width: 310px;
+}
+
+.bg-uuid-name {
+  width: 170px;
+}
+
 .bg-uuid-check {
   display: flex;
   align-items: center;

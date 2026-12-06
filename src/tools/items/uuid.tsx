@@ -1,28 +1,59 @@
 import { CopyButton } from '../../components/CopyButton';
 import { useState } from 'react';
+import {
+  generateUuids,
+  parseUuid,
+  UUID_NAMESPACES,
+  UUID_VERSIONS,
+  type NamespacePreset,
+  type UuidVersion,
+} from './uuid.core';
 import './uuid.css';
 
-function v4(): string {
-  // crypto.randomUUID 在安全上下文里可用，退化时手写一份
-  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
-  const b = crypto.getRandomValues(new Uint8Array(16));
-  b[6] = (b[6] & 0x0f) | 0x40;
-  b[8] = (b[8] & 0x3f) | 0x80;
-  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
-  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
-}
+/** 命名空间下拉的取值：四个 RFC 预设之外，允许手填任意 UUID。 */
+type NamespaceChoice = NamespacePreset | 'custom';
 
+/** 下拉展示文案与 RFC 9562 附录 B 的固定名称对应。 */
+const NAMESPACE_LABELS: Record<NamespacePreset, string> = {
+  DNS: 'DNS',
+  URL: 'URL',
+  OID: 'OID',
+  X500: 'X500',
+};
+
+/**
+ * UUID 生成工具。
+ *
+ * 只负责收集数量、版本、命名空间与名称并渲染结果；生成逻辑全部在
+ * uuid.core.ts 的同步纯函数里，便于在 node 环境单测 RFC 向量。
+ */
 export default function UuidTool() {
   const [count, setCount] = useState(5);
   const [upper, setUpper] = useState(false);
   const [hyphen, setHyphen] = useState(true);
   const [prefix, setPrefix] = useState('');
+  const [version, setVersion] = useState<UuidVersion>('v4');
+  const [namespaceChoice, setNamespaceChoice] = useState<NamespaceChoice>('DNS');
+  const [customNamespace, setCustomNamespace] = useState('');
+  const [name, setName] = useState('');
+  const [error, setError] = useState('');
   const [list, setList] = useState<string[]>([]);
 
+  const needsNamespace = version === 'v3' || version === 'v5';
+  const namespace =
+    namespaceChoice === 'custom' ? customNamespace : UUID_NAMESPACES[namespaceChoice];
+
   function run(n = count) {
+    if (needsNamespace && !parseUuid(namespace)) {
+      setError('命名空间必须是合法的 UUID');
+      setList([]);
+      return;
+    }
+    setError('');
+
+    const ids = generateUuids({ version, count: n, namespace, name });
     const out: string[] = [];
-    for (let i = 0; i < n; i += 1) {
-      let id = v4();
+    for (let id of ids) {
       if (!hyphen) id = id.replace(/-/g, '');
       if (upper) id = id.toUpperCase();
       out.push(prefix + id);
@@ -57,7 +88,69 @@ export default function UuidTool() {
             placeholder="user_"
           />
         </label>
+        <label className="bg-uuid-field">
+          <span className="bg-field-label bg-uuid-field-label">
+            版本
+          </span>
+          <select
+            className="bg-input bg-uuid-version"
+            value={version}
+            onChange={(e) => setVersion(e.target.value as UuidVersion)}
+          >
+            {UUID_VERSIONS.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
+      {needsNamespace && (
+        <div className="bg-row bg-uuid-named-row">
+          <label className="bg-uuid-field">
+            <span className="bg-field-label bg-uuid-field-label">
+              命名空间
+            </span>
+            <select
+              className="bg-input bg-uuid-namespace"
+              value={namespaceChoice}
+              onChange={(e) => setNamespaceChoice(e.target.value as NamespaceChoice)}
+            >
+              {(Object.keys(NAMESPACE_LABELS) as NamespacePreset[]).map((item) => (
+                <option key={item} value={item}>
+                  {NAMESPACE_LABELS[item]}
+                </option>
+              ))}
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          {namespaceChoice === 'custom' && (
+            <label className="bg-uuid-field">
+              <span className="bg-field-label bg-uuid-field-label">
+                自定义命名空间
+              </span>
+              <input
+                className="bg-input bg-uuid-custom-ns"
+                value={customNamespace}
+                onChange={(e) => setCustomNamespace(e.target.value)}
+                placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+                spellCheck={false}
+              />
+            </label>
+          )}
+          <label className="bg-uuid-field">
+            <span className="bg-field-label bg-uuid-field-label">
+              名称
+            </span>
+            <input
+              className="bg-input bg-uuid-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="允许为空"
+            />
+          </label>
+        </div>
+      )}
       <div className="bg-row">
         <label className="bg-uuid-check">
           <input type="checkbox" checked={hyphen} onChange={(e) => setHyphen(e.target.checked)} />
@@ -68,6 +161,7 @@ export default function UuidTool() {
           全大写
         </label>
       </div>
+      {needsNamespace && error && <p className="bg-err">{error}</p>}
       <div className="bg-row bg-uuid-actions">
         <button className="bg-btn bg-btn-primary" onClick={() => run()}>
           生成
