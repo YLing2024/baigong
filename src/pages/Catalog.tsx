@@ -1,0 +1,101 @@
+/**
+ * 目录页。
+ *
+ * 职责：搜索、分类筛选、工具卡片网格。数据全部来自注册表，本身不加载
+ * 任何工具 chunk。
+ * 边界：不处理路由；卡片只写 `#/<id>` 链接，由 Router 订阅变化。
+ */
+import { useMemo, useState } from 'react';
+import { TOOLS } from '../tools/registry';
+import { CATEGORY_LABEL, type ToolCategory } from '../tools/types';
+
+const CATEGORIES: (ToolCategory | 'all')[] = [
+  'all',
+  'text',
+  'encode',
+  'time',
+  'web',
+  'image',
+  'dev',
+];
+
+export function Catalog() {
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState<ToolCategory | 'all'>('all');
+
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return TOOLS.filter((t) => {
+      if (cat !== 'all' && t.category !== cat) return false;
+      if (!q) return true;
+      const hay = [t.name, t.nameEn, t.summary, t.id, ...t.keywords]
+        .join(' ')
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [query, cat]);
+
+  return (
+    <>
+      <section className="hero">
+        <h1>
+          一百种手艺，<span className="accent">都在浏览器里</span>
+        </h1>
+        <p>
+          格式化、编解码、时间换算、颜色调试…… 所有计算都在你自己的浏览器里完成，
+          没有一个字节离开这台设备。没有账号，没有上传，关掉网络也能用。
+        </p>
+      </section>
+
+      <div className="search-row">
+        <label className="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
+            <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="搜索工具，比如 json / 时间戳 / 颜色"
+            aria-label="搜索工具"
+          />
+        </label>
+        <span className="count">
+          {list.length} / {TOOLS.length}
+        </span>
+      </div>
+
+      <div className="chips">
+        {CATEGORIES.map((c) => (
+          <button
+            key={c}
+            className="chip"
+            data-active={cat === c}
+            onClick={() => setCat(c)}
+          >
+            {c === 'all' ? '全部' : CATEGORY_LABEL[c]}
+          </button>
+        ))}
+      </div>
+
+      {list.length === 0 ? (
+        <div className="empty">没找到匹配的工具，换个词试试。</div>
+      ) : (
+        <div className="grid">
+          {list.map((t) => (
+            <a key={t.id} className="card" href={`#/${t.id}`}>
+              <span className="card-glyph">{t.glyph}</span>
+              <span className="card-body">
+                <span className="card-title">
+                  {t.name}
+                  <small>{t.nameEn}</small>
+                </span>
+                <p className="card-desc">{t.summary}</p>
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
