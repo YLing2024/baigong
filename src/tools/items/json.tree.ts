@@ -190,8 +190,12 @@ function scalarSource(node: JsonTreeNode): string {
   switch (node.kind) {
     case 'string':
       return typeof node.value === 'string' ? quoteString(node.value) : '""';
-    case 'number':
-      return String(node.value);
+    case 'number': {
+      // 与结果文本使用同一序列化函数：JSON.parse('1e400') 会得到 Infinity，
+      // 此时 JSON.stringify 输出 null，树视图也必须跟着显示 null。
+      const serialized = JSON.stringify(node.value);
+      return serialized ?? 'null';
+    }
     case 'boolean':
       return node.value === true ? 'true' : 'false';
     case 'null':

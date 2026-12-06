@@ -69,6 +69,11 @@ describe('buildJsonLines', () => {
     );
   });
 
+  it('数字序列化与 JSON.stringify 保持一致，含解析出的 Infinity', () => {
+    const value: unknown = JSON.parse('1e400');
+    expect(renderText(buildJsonTree(value), new Set())).toBe('null');
+  });
+
   it('收起对象与数组后显示摘要，并带上正确的项数与行尾逗号', () => {
     const value = { a: [1, 2, 3], b: { c: 1, d: 2, e: 3, f: 4, g: 5 }, z: 0 };
     const tree = buildJsonTree(value);
