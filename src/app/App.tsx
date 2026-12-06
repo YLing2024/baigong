@@ -9,6 +9,7 @@ import { useEffect } from 'react';
 import { Footer } from '../components/Footer';
 import { Logo } from '../components/Logo';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { FavoritesProvider } from '../favorites/FavoritesContext';
 import { Catalog } from '../pages/Catalog';
 import { ToolPage } from '../pages/ToolPage';
 import { findTool } from '../tools/registry';
@@ -23,21 +24,23 @@ export default function App() {
   }, [tool]);
 
   return (
-    <div className="bg-shell">
-      <header className="bg-topbar">
-        <a className="bg-brand" href="#/">
-          <Logo />
-          <span className="bg-brand-text">
-            <span className="bg-brand-cn">百工</span>
-            <span className="bg-brand-en">BAIGONG</span>
-          </span>
-        </a>
-        <div className="bg-topbar-spacer" />
-        <ThemeToggle />
-      </header>
+    <FavoritesProvider>
+      <div className="bg-shell">
+        <header className="bg-topbar">
+          <a className="bg-brand" href="#/">
+            <Logo />
+            <span className="bg-brand-text">
+              <span className="bg-brand-cn">百工</span>
+              <span className="bg-brand-en">BAIGONG</span>
+            </span>
+          </a>
+          <div className="bg-topbar-spacer" />
+          <ThemeToggle />
+        </header>
 
-      {tool ? <ToolPage tool={tool} /> : <Catalog />}
-      <Footer />
-    </div>
+        {tool ? <ToolPage tool={tool} /> : <Catalog />}
+        <Footer />
+      </div>
+    </FavoritesProvider>
   );
 }

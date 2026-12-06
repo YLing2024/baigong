@@ -8,25 +8,32 @@
 import { useMemo, useState } from 'react';
 import { CATEGORIES, TOOLS, toolCount } from '../tools/registry';
 import { CATEGORY_LABEL, type ToolCategory } from '../tools/types';
+import { FavoriteStar } from '../favorites/FavoriteStar';
+import { useFavorites } from '../favorites/FavoritesContext';
 import '../styles/catalog.css';
 
-const FILTERS: (ToolCategory | 'all')[] = ['all', ...CATEGORIES];
+/** 筛选值：'favorites' 是虚拟分类，其余对应工具的真实分类。 */
+type Filter = ToolCategory | 'all' | 'favorites';
+
+const FILTERS: Filter[] = ['all', 'favorites', ...CATEGORIES];
 
 export function Catalog() {
   const [query, setQuery] = useState('');
-  const [cat, setCat] = useState<ToolCategory | 'all'>('all');
+  const [cat, setCat] = useState<Filter>('all');
+  const { ids: favoriteIds } = useFavorites();
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return TOOLS.filter((t) => {
-      if (cat !== 'all' && t.category !== cat) return false;
+      if (cat === 'favorites' && !favoriteIds.has(t.id)) return false;
+      if (cat !== 'all' && cat !== 'favorites' && t.category !== cat) return false;
       if (!q) return true;
       const hay = [t.name, t.nameEn, t.summary, t.id, ...t.keywords]
         .join(' ')
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [query, cat]);
+  }, [query, cat, favoriteIds]);
 
   return (
     <>
@@ -66,17 +73,22 @@ export function Catalog() {
             data-active={cat === c}
             onClick={() => setCat(c)}
           >
-            {c === 'all' ? '全部' : CATEGORY_LABEL[c]}
+            {c === 'all' ? '全部' : c === 'favorites' ? '收藏' : CATEGORY_LABEL[c]}
           </button>
         ))}
       </div>
 
       {list.length === 0 ? (
-        <div className="bg-empty">没找到匹配的工具，换个词试试。</div>
+        <div className="bg-empty">
+          {cat === 'favorites' && !query.trim()
+            ? '还没有收藏的工具，点卡片右上角的星标收藏。'
+            : '没找到匹配的工具，换个词试试。'}
+        </div>
       ) : (
         <div className="bg-grid">
           {list.map((t) => (
             <a key={t.id} className="bg-card" href={`#/${t.id}`}>
+              <FavoriteStar toolId={t.id} />
               <span className="bg-card-glyph">{t.glyph}</span>
               <span className="bg-card-body">
                 <span className="bg-card-title">
