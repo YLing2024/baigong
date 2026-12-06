@@ -20,6 +20,12 @@ function allPaths(node: JsonTreeNode): string[] {
   return [node.path, ...(node.children ?? []).flatMap((child) => allPaths(child))];
 }
 
+/** 统计标量叶子数量，用来验证嵌套结构没有丢节点。 */
+function leafCount(node: JsonTreeNode): number {
+  if (node.kind !== 'object' && node.kind !== 'array') return 1;
+  return (node.children ?? []).reduce((sum, child) => sum + leafCount(child), 0);
+}
+
 /** 把展示行还原成带缩进的文本，便于和 JSON.stringify 对比。 */
 function renderText(root: JsonTreeNode, collapsed: ReadonlySet<string>): string {
   return buildJsonLines(root, collapsed)
@@ -43,6 +49,11 @@ describe('buildJsonTree', () => {
     expect(paths).toContain('$.a[1]');
     expect(paths).toContain('$["a.b"]');
     expect(paths).toContain('$.list[1]');
+  });
+
+  it('标量叶子数量与原文一致，嵌套结构不丢节点', () => {
+    const tree = buildJsonTree({ a: [1, { b: true }], c: null, d: 'x' });
+    expect(leafCount(tree)).toBe(4);
   });
 
   it('容器节点记录直接子项数，标量节点不产生 children', () => {
