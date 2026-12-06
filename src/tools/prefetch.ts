@@ -9,6 +9,7 @@
  * - 同一个 tool.id 同时只有一个在途 Promise，重复调用复用该 Promise。
  * - 单个工具加载失败只清理自己的在途记录，不影响其它工具。
  */
+import { parsePath } from '../app/Router';
 import { TOOLS } from './registry';
 import type { Tool, ToolModule } from './types';
 
@@ -72,15 +73,16 @@ type IdleWindow = Window & {
 };
 
 /**
- * 读取当前 hash 指向的工具并立即加载。
+ * 读取当前路径指向的工具并立即加载。
  *
- * 直接打开 `#/json` 这类深链时，用户唯一会看到的就是这一个工具。如果它也
+ * 直接打开 `/json` 这类深链时，用户唯一会看到的就是这一个工具。如果它也
  * 排队等空闲回调，首屏会先渲染骨架再补上——白闪一下。这里在首帧前就发起
  * 请求，让首次渲染尽量直接命中缓存。没有工具路由（停在目录页）时什么都不做。
+ * 旧 hash 链接的首帧由 Router 迁移，这里只看 pathname，避免两处路由规则分叉。
  */
 export function prefetchRouteTool(tools: readonly Tool[] = TOOLS): void {
   if (typeof window === 'undefined') return;
-  const id = (window.location.hash || '').replace(/^#\/?/, '').split('?')[0];
+  const id = parsePath(window.location.pathname);
   if (!id) return;
   const tool = tools.find((item) => item.id === id);
   if (!tool) return;
