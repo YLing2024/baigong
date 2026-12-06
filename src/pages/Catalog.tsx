@@ -8,6 +8,7 @@
 import { useMemo, useState } from 'react';
 import { TOOLS } from '../tools/registry';
 import { CATEGORY_LABEL, type ToolCategory } from '../tools/types';
+import '../styles/catalog.css';
 
 const CATEGORIES: (ToolCategory | 'all')[] = [
   'all',
@@ -37,9 +38,9 @@ export function Catalog() {
 
   return (
     <>
-      <section className="hero">
+      <section className="bg-hero">
         <h1>
-          一百种手艺，<span className="accent">都在浏览器里</span>
+          一百种手艺，<span className="bg-accent">都在浏览器里</span>
         </h1>
         <p>
           格式化、编解码、时间换算、颜色调试…… 所有计算都在你自己的浏览器里完成，
@@ -47,8 +48,8 @@ export function Catalog() {
         </p>
       </section>
 
-      <div className="search-row">
-        <label className="search">
+      <div className="bg-search-row">
+        <label className="bg-search">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="2" />
             <path d="M16.5 16.5L21 21" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -60,16 +61,16 @@ export function Catalog() {
             aria-label="搜索工具"
           />
         </label>
-        <span className="count">
+        <span className="bg-count">
           {list.length} / {TOOLS.length}
         </span>
       </div>
 
-      <div className="chips">
+      <div className="bg-chips">
         {CATEGORIES.map((c) => (
           <button
             key={c}
-            className="chip"
+            className="bg-chip"
             data-active={cat === c}
             onClick={() => setCat(c)}
           >
@@ -79,18 +80,18 @@ export function Catalog() {
       </div>
 
       {list.length === 0 ? (
-        <div className="empty">没找到匹配的工具，换个词试试。</div>
+        <div className="bg-empty">没找到匹配的工具，换个词试试。</div>
       ) : (
-        <div className="grid">
+        <div className="bg-grid">
           {list.map((t) => (
-            <a key={t.id} className="card" href={`#/${t.id}`}>
-              <span className="card-glyph">{t.glyph}</span>
-              <span className="card-body">
-                <span className="card-title">
+            <a key={t.id} className="bg-card" href={`#/${t.id}`}>
+              <span className="bg-card-glyph">{t.glyph}</span>
+              <span className="bg-card-body">
+                <span className="bg-card-title">
                   {t.name}
                   <small>{t.nameEn}</small>
                 </span>
-                <p className="card-desc">{t.summary}</p>
+                <p className="bg-card-desc">{t.summary}</p>
               </span>
             </a>
           ))}

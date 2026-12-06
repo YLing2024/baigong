@@ -37,15 +37,15 @@ export function ToolHost({ tool }: { tool: Tool }) {
 /** 与工具面板结构相近的骨架，加载期间保留页面标题与描述不闪。 */
 function ToolSkeleton() {
   return (
-    <div className="panel skeleton" aria-busy="true" aria-label="工具加载中">
-      <span className="sk-bar sk-label" aria-hidden="true" />
-      <span className="sk-bar sk-block" aria-hidden="true" />
-      <div className="sk-row" aria-hidden="true">
-        <span className="sk-bar sk-btn" />
-        <span className="sk-bar sk-btn" />
-        <span className="sk-bar sk-btn" />
+    <div className="bg-panel bg-skeleton" aria-busy="true" aria-label="工具加载中">
+      <span className="bg-sk-bar bg-sk-label" aria-hidden="true" />
+      <span className="bg-sk-bar bg-sk-block" aria-hidden="true" />
+      <div className="bg-sk-row" aria-hidden="true">
+        <span className="bg-sk-bar bg-sk-btn" />
+        <span className="bg-sk-bar bg-sk-btn" />
+        <span className="bg-sk-bar bg-sk-btn" />
       </div>
-      <span className="sk-bar sk-block sk-short" aria-hidden="true" />
+      <span className="bg-sk-bar bg-sk-block bg-sk-short" aria-hidden="true" />
     </div>
   );
 }

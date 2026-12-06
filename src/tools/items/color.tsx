@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import './color.css';
 
 interface RGB {
   r: number;
@@ -71,82 +72,75 @@ export default function ColorTool() {
   const crBlack = rgb ? contrast(rgb, BLACK) : 0;
 
   return (
-    <div className="panel">
-      <label className="field-label" htmlFor="color-in">
+    <div className="bg-panel">
+      <label className="bg-field-label" htmlFor="color-in">
         HEX
       </label>
-      <div className="row">
+      <div className="bg-row">
         <input
-          className="input"
+          className="bg-input bg-color-picker"
           id="color-pick"
           type="color"
-          style={{ width: 54, height: 44, padding: 4 }}
           value={rgb ? rgbToHex(rgb) : '#000000'}
           onChange={(e) => setHex(e.target.value.toUpperCase())}
           aria-label="取色器"
         />
         <input
           id="color-in"
-          className="input"
-          style={{ flex: 1, minWidth: 140, fontFamily: 'ui-monospace, monospace' }}
+          className="bg-input bg-color-hex"
           value={hex}
           onChange={(e) => setHex(e.target.value)}
           placeholder="#C08A3E"
         />
       </div>
 
-      {!rgb && <div className="err">不是合法的 HEX 颜色（支持 #abc 与 #aabbcc）。</div>}
+      {!rgb && <div className="bg-err">不是合法的 HEX 颜色（支持 #abc 与 #aabbcc）。</div>}
 
       {rgb && hsl && (
         <>
           <div
-            style={{
-              marginTop: 18,
-              height: 84,
-              borderRadius: 12,
-              border: '1px solid var(--line)',
-              background: rgbToHex(rgb),
-            }}
+            className="bg-color-swatch"
+            style={{ background: rgbToHex(rgb) }}
           />
-          <div className="stat-grid" style={{ marginTop: 14 }}>
-            <div className="stat">
-              <div className="k">HEX</div>
-              <div className="v" style={{ fontSize: 15 }}>
+          <div className="bg-stat-grid bg-color-stats">
+            <div className="bg-stat">
+              <div className="bg-k">HEX</div>
+              <div className="bg-v bg-color-value">
                 {rgbToHex(rgb).toUpperCase()}
               </div>
             </div>
-            <div className="stat">
-              <div className="k">RGB</div>
-              <div className="v" style={{ fontSize: 14 }}>
+            <div className="bg-stat">
+              <div className="bg-k">RGB</div>
+              <div className="bg-v bg-color-value-md">
                 {rgb.r}, {rgb.g}, {rgb.b}
               </div>
             </div>
-            <div className="stat">
-              <div className="k">HSL</div>
-              <div className="v" style={{ fontSize: 14 }}>
+            <div className="bg-stat">
+              <div className="bg-k">HSL</div>
+              <div className="bg-v bg-color-value-md">
                 {hsl.h}°, {hsl.s}%, {hsl.l}%
               </div>
             </div>
           </div>
 
-          <label className="field-label" style={{ marginTop: 20 }}>
+          <label className="bg-field-label bg-color-contrast-label">
             对比度（WCAG）
           </label>
-          <div className="stat-grid">
-            <div className="stat">
-              <div className="k">对白色</div>
-              <div className="v" style={{ fontSize: 16 }}>
+          <div className="bg-stat-grid">
+            <div className="bg-stat">
+              <div className="bg-k">对白色</div>
+              <div className="bg-v bg-color-contrast-value">
                 {crWhite.toFixed(2)}:1{' '}
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>
+                <span className="bg-color-contrast-badge">
                   {crWhite >= 4.5 ? 'AA' : crWhite >= 3 ? 'AA Large' : '不合格'}
                 </span>
               </div>
             </div>
-            <div className="stat">
-              <div className="k">对黑色</div>
-              <div className="v" style={{ fontSize: 16 }}>
+            <div className="bg-stat">
+              <div className="bg-k">对黑色</div>
+              <div className="bg-v bg-color-contrast-value">
                 {crBlack.toFixed(2)}:1{' '}
-                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>
+                <span className="bg-color-contrast-badge">
                   {crBlack >= 4.5 ? 'AA' : crBlack >= 3 ? 'AA Large' : '不合格'}
                 </span>
               </div>

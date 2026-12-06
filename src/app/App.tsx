@@ -13,7 +13,6 @@ import { Catalog } from '../pages/Catalog';
 import { ToolPage } from '../pages/ToolPage';
 import { findTool } from '../tools/registry';
 import { useRoute } from './Router';
-import '../styles.css';
 
 export default function App() {
   const route = useRoute();
@@ -24,16 +23,16 @@ export default function App() {
   }, [tool]);
 
   return (
-    <div className="shell">
-      <header className="topbar">
-        <a className="brand" href="#/">
+    <div className="bg-shell">
+      <header className="bg-topbar">
+        <a className="bg-brand" href="#/">
           <Logo />
-          <span className="brand-text">
-            <span className="brand-cn">百工</span>
-            <span className="brand-en">BAIGONG</span>
+          <span className="bg-brand-text">
+            <span className="bg-brand-cn">百工</span>
+            <span className="bg-brand-en">BAIGONG</span>
           </span>
         </a>
-        <div className="topbar-spacer" />
+        <div className="bg-topbar-spacer" />
         <ThemeToggle />
       </header>
 

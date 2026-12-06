@@ -22,7 +22,7 @@ export function ThemeToggle() {
 
   return (
     <button
-      className="icon-btn"
+      className="bg-icon-btn"
       onClick={() => setTheme(next)}
       aria-label={next === 'dark' ? '切换到深色' : '切换到浅色'}
       title={next === 'dark' ? '切换到深色' : '切换到浅色'}

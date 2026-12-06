@@ -1,0 +1,41 @@
+/**
+ * UUID 工具专属微调。
+ *
+ * 只允许出现 .bg-uuid-* 选择器；共享控件样式在 styles/tool.css。
+ */
+.bg-uuid-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bg-uuid-field-label {
+  margin: 0;
+}
+
+.bg-uuid-count {
+  width: 90px;
+}
+
+.bg-uuid-prefix {
+  width: 130px;
+}
+
+.bg-uuid-check {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+}
+
+.bg-uuid-actions {
+  margin-top: 14px;
+}
+
+.bg-uuid-output-label {
+  margin-top: 18px;
+}
+
+.bg-uuid-output {
+  min-height: 160px;
+}

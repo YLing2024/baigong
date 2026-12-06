@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import './text.css';
 
 export default function TextTool() {
   const [text, setText] = useState('');
@@ -16,45 +17,45 @@ export default function TextTool() {
   }, [text]);
 
   return (
-    <div className="panel">
-      <label className="field-label" htmlFor="text-in">
+    <div className="bg-panel">
+      <label className="bg-field-label" htmlFor="text-in">
         输入
       </label>
       <textarea
         id="text-in"
-        className="textarea"
+        className="bg-textarea"
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder="粘贴或输入文本，统计实时更新"
       />
-      <div className="stat-grid" style={{ marginTop: 16 }}>
-        <div className="stat">
-          <div className="k">字符数</div>
-          <div className="v">{stats.chars}</div>
+      <div className="bg-stat-grid bg-text-stats">
+        <div className="bg-stat">
+          <div className="bg-k">字符数</div>
+          <div className="bg-v">{stats.chars}</div>
         </div>
-        <div className="stat">
-          <div className="k">不含空格</div>
-          <div className="v">{stats.noSpace}</div>
+        <div className="bg-stat">
+          <div className="bg-k">不含空格</div>
+          <div className="bg-v">{stats.noSpace}</div>
         </div>
-        <div className="stat">
-          <div className="k">中文字数</div>
-          <div className="v">{stats.cjk}</div>
+        <div className="bg-stat">
+          <div className="bg-k">中文字数</div>
+          <div className="bg-v">{stats.cjk}</div>
         </div>
-        <div className="stat">
-          <div className="k">英文词数</div>
-          <div className="v">{stats.words}</div>
+        <div className="bg-stat">
+          <div className="bg-k">英文词数</div>
+          <div className="bg-v">{stats.words}</div>
         </div>
-        <div className="stat">
-          <div className="k">行数</div>
-          <div className="v">{stats.lines}</div>
+        <div className="bg-stat">
+          <div className="bg-k">行数</div>
+          <div className="bg-v">{stats.lines}</div>
         </div>
-        <div className="stat">
-          <div className="k">UTF-8 字节</div>
-          <div className="v">{stats.bytes}</div>
+        <div className="bg-stat">
+          <div className="bg-k">UTF-8 字节</div>
+          <div className="bg-v">{stats.bytes}</div>
         </div>
-        <div className="stat">
-          <div className="k">预计阅读</div>
-          <div className="v">{stats.readMinutes} 分钟</div>
+        <div className="bg-stat">
+          <div className="bg-k">预计阅读</div>
+          <div className="bg-v">{stats.readMinutes} 分钟</div>
         </div>
       </div>
     </div>

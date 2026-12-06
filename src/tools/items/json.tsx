@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './json.css';
 
 export default function JsonTool() {
   const [input, setInput] = useState('{"name":"百工","tools":8,"local":true}');
@@ -34,30 +35,30 @@ export default function JsonTool() {
   }
 
   return (
-    <div className="panel">
-      <label className="field-label" htmlFor="json-in">
+    <div className="bg-panel">
+      <label className="bg-field-label" htmlFor="json-in">
         输入
       </label>
       <textarea
         id="json-in"
-        className="textarea"
+        className="bg-textarea"
         value={input}
         onChange={(e) => setInput(e.target.value)}
         spellCheck={false}
         placeholder="粘贴 JSON"
       />
-      <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn btn-primary" onClick={() => run('pretty')}>
+      <div className="bg-row bg-json-actions">
+        <button className="bg-btn bg-btn-primary" onClick={() => run('pretty')}>
           格式化
         </button>
-        <button className="btn" onClick={() => run('minify')}>
+        <button className="bg-btn" onClick={() => run('minify')}>
           压缩
         </button>
-        <button className="btn" onClick={copy}>
+        <button className="bg-btn" onClick={copy}>
           复制结果
         </button>
         <button
-          className="btn"
+          className="bg-btn"
           onClick={() => {
             setInput('');
             setOutput('');
@@ -67,13 +68,13 @@ export default function JsonTool() {
           清空
         </button>
       </div>
-      {error && <div className="err">{error}</div>}
+      {error && <div className="bg-err">{error}</div>}
       {output && (
         <>
-          <label className="field-label" htmlFor="json-out" style={{ marginTop: 18 }}>
+          <label className="bg-field-label bg-json-output-label" htmlFor="json-out">
             结果 · {output.length} 字符
           </label>
-          <textarea id="json-out" className="textarea" value={output} readOnly spellCheck={false} />
+          <textarea id="json-out" className="bg-textarea" value={output} readOnly spellCheck={false} />
         </>
       )}
     </div>

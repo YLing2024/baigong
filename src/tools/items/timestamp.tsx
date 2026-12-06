@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './timestamp.css';
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -44,30 +45,30 @@ export default function TimestampTool() {
   }
 
   return (
-    <div className="panel">
-      <div className="row" style={{ marginBottom: 16 }}>
-        <div className="stat">
-          <div className="k">当前时间戳（秒）</div>
-          <div className="v">{Math.floor(now / 1000)}</div>
+    <div className="bg-panel">
+      <div className="bg-row bg-ts-now">
+        <div className="bg-stat">
+          <div className="bg-k">当前时间戳（秒）</div>
+          <div className="bg-v">{Math.floor(now / 1000)}</div>
         </div>
-        <div className="stat">
-          <div className="k">当前时间戳（毫秒）</div>
-          <div className="v">{now}</div>
+        <div className="bg-stat">
+          <div className="bg-k">当前时间戳（毫秒）</div>
+          <div className="bg-v">{now}</div>
         </div>
-        <div className="stat">
-          <div className="k">本地时间</div>
-          <div className="v" style={{ fontSize: 15 }}>
+        <div className="bg-stat">
+          <div className="bg-k">本地时间</div>
+          <div className="bg-v bg-ts-value-sm">
             {fmt(new Date(now))}
           </div>
         </div>
       </div>
 
-      <label className="field-label" htmlFor="ts-in">
+      <label className="bg-field-label" htmlFor="ts-in">
         时间戳（秒或毫秒，自动识别）
       </label>
       <input
         id="ts-in"
-        className="input"
+        className="bg-input"
         value={ts}
         onChange={(e) => setTs(e.target.value)}
         placeholder="1794554090"
@@ -75,46 +76,45 @@ export default function TimestampTool() {
       />
 
       {parsed && (
-        <div className="stat-grid" style={{ marginTop: 16 }}>
-          <div className="stat">
-            <div className="k">本地时间</div>
-            <div className="v" style={{ fontSize: 15 }}>
+        <div className="bg-stat-grid bg-ts-parsed">
+          <div className="bg-stat">
+            <div className="bg-k">本地时间</div>
+            <div className="bg-v bg-ts-value-sm">
               {local}
             </div>
           </div>
-          <div className="stat">
-            <div className="k">ISO 8601 (UTC)</div>
-            <div className="v" style={{ fontSize: 12.5, wordBreak: 'break-all' }}>
+          <div className="bg-stat">
+            <div className="bg-k">ISO 8601 (UTC)</div>
+            <div className="bg-v bg-ts-iso">
               {iso}
             </div>
           </div>
-          <div className="stat">
-            <div className="k">距现在</div>
-            <div className="v" style={{ fontSize: 15 }}>
+          <div className="bg-stat">
+            <div className="bg-k">距现在</div>
+            <div className="bg-v bg-ts-value-sm">
               {rel === 0 ? '此刻' : rel > 0 ? `+${rel}s 后` : `${-rel}s 前`}
             </div>
           </div>
         </div>
       )}
 
-      <div style={{ marginTop: 24, paddingTop: 20, borderTop: '1px solid var(--line)' }}>
-        <label className="field-label" htmlFor="ts-date">
+      <div className="bg-ts-date-section">
+        <label className="bg-field-label" htmlFor="ts-date">
           日期 → 时间戳
         </label>
-        <div className="row">
+        <div className="bg-row">
           <input
             id="ts-date"
-            className="input"
-            style={{ flex: 1, minWidth: 200 }}
+            className="bg-input bg-ts-date-input"
             value={dateStr}
             onChange={(e) => setDateStr(e.target.value)}
             placeholder="2026-11-16 14:30:00"
           />
-          <button className="btn btn-primary" onClick={fromDate}>
+          <button className="bg-btn bg-btn-primary" onClick={fromDate}>
             转换
           </button>
         </div>
-        {err && <div className="err">{err}</div>}
+        {err && <div className="bg-err">{err}</div>}
       </div>
     </div>
   );

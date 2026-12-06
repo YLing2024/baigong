@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './hash.css';
 
 const ALGOS = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'] as const;
 type Algo = (typeof ALGOS)[number];
@@ -24,13 +25,13 @@ export default function HashTool() {
   }
 
   return (
-    <div className="panel">
-      <label className="field-label" htmlFor="hash-in">
+    <div className="bg-panel">
+      <label className="bg-field-label" htmlFor="hash-in">
         输入（UTF-8）
       </label>
       <textarea
         id="hash-in"
-        className="textarea"
+        className="bg-textarea"
         value={input}
         onChange={(e) => {
           setInput(e.target.value);
@@ -39,12 +40,12 @@ export default function HashTool() {
         spellCheck={false}
         placeholder="要计算摘要的文本"
       />
-      <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn btn-primary" onClick={run}>
+      <div className="bg-row bg-hash-actions">
+        <button className="bg-btn bg-btn-primary" onClick={run}>
           计算
         </button>
         <button
-          className="btn"
+          className="bg-btn"
           onClick={() => {
             setInput('');
             setResults({});
@@ -55,29 +56,22 @@ export default function HashTool() {
       </div>
       {Object.keys(results).length > 0 && input && (
         <>
-          <label className="field-label" style={{ marginTop: 18 }}>
+          <label className="bg-field-label bg-hash-output-label">
             结果
           </label>
           {ALGOS.map((a) => (
-            <div key={a} style={{ marginBottom: 12 }}>
-              <div className="k" style={{ fontSize: 11.5, color: 'var(--text-dim)' }}>
+            <div key={a} className="bg-hash-result">
+              <div className="bg-k bg-hash-algo">
                 {a}
               </div>
-              <div
-                style={{
-                  fontFamily: 'ui-monospace, monospace',
-                  fontSize: 13,
-                  wordBreak: 'break-all',
-                  marginTop: 4,
-                }}
-              >
+              <div className="bg-hash-digest">
                 {results[a]}
               </div>
             </div>
           ))}
         </>
       )}
-      <p className="ok-hint">摘要用浏览器原生 crypto.subtle 计算，不经过网络。</p>
+      <p className="bg-ok-hint">摘要用浏览器原生 crypto.subtle 计算，不经过网络。</p>
     </div>
   );
 }

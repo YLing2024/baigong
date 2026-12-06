@@ -1,0 +1,8 @@
+/**
+ * 文本统计工具专属微调。
+ *
+ * 只允许出现 .bg-text-* 选择器；共享控件样式在 styles/tool.css。
+ */
+.bg-text-stats {
+  margin-top: 16px;
+}

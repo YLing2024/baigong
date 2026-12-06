@@ -1,0 +1,32 @@
+/**
+ * 时间戳工具专属微调。
+ *
+ * 只允许出现 .bg-ts-* 选择器；共享控件样式在 styles/tool.css。
+ */
+.bg-ts-now {
+  margin-bottom: 16px;
+}
+
+.bg-ts-value-sm {
+  font-size: 15px;
+}
+
+.bg-ts-iso {
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+.bg-ts-parsed {
+  margin-top: 16px;
+}
+
+.bg-ts-date-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.bg-ts-date-input {
+  flex: 1;
+  min-width: 200px;
+}

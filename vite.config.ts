@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     target: 'es2022',
-    cssCodeSplit: false,
+    // 工具自带 CSS，随各自的动态 chunk 一起加载，避免把所有工具样式塞进首屏。
+    cssCodeSplit: true,
   },
 });

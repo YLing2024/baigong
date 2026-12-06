@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './uuid.css';
 
 function v4(): string {
   // crypto.randomUUID 在安全上下文里可用，退化时手写一份
@@ -29,15 +30,14 @@ export default function UuidTool() {
   }
 
   return (
-    <div className="panel">
-      <div className="row">
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span className="field-label" style={{ margin: 0 }}>
+    <div className="bg-panel">
+      <div className="bg-row">
+        <label className="bg-uuid-field">
+          <span className="bg-field-label bg-uuid-field-label">
             数量
           </span>
           <input
-            className="input"
-            style={{ width: 90 }}
+            className="bg-input bg-uuid-count"
             type="number"
             min={1}
             max={1000}
@@ -45,54 +45,52 @@ export default function UuidTool() {
             onChange={(e) => setCount(Math.max(1, Math.min(1000, Number(e.target.value) || 1)))}
           />
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <span className="field-label" style={{ margin: 0 }}>
+        <label className="bg-uuid-field">
+          <span className="bg-field-label bg-uuid-field-label">
             前缀
           </span>
           <input
-            className="input"
-            style={{ width: 130 }}
+            className="bg-input bg-uuid-prefix"
             value={prefix}
             onChange={(e) => setPrefix(e.target.value)}
             placeholder="user_"
           />
         </label>
       </div>
-      <div className="row">
-        <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5 }}>
+      <div className="bg-row">
+        <label className="bg-uuid-check">
           <input type="checkbox" checked={hyphen} onChange={(e) => setHyphen(e.target.checked)} />
           保留连字符
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5 }}>
+        <label className="bg-uuid-check">
           <input type="checkbox" checked={upper} onChange={(e) => setUpper(e.target.checked)} />
           全大写
         </label>
       </div>
-      <div className="row" style={{ marginTop: 14 }}>
-        <button className="btn btn-primary" onClick={() => run()}>
+      <div className="bg-row bg-uuid-actions">
+        <button className="bg-btn bg-btn-primary" onClick={() => run()}>
           生成
         </button>
         <button
-          className="btn"
+          className="bg-btn"
           onClick={async () => list.length && navigator.clipboard.writeText(list.join('\n'))}
         >
           复制全部
         </button>
-        <button className="btn" onClick={() => setList([])}>
+        <button className="bg-btn" onClick={() => setList([])}>
           清空
         </button>
       </div>
       {list.length > 0 && (
         <>
-          <label className="field-label" style={{ marginTop: 18 }}>
+          <label className="bg-field-label bg-uuid-output-label">
             结果 · {list.length} 个
           </label>
           <textarea
-            className="textarea"
+            className="bg-textarea bg-uuid-output"
             value={list.join('\n')}
             readOnly
             spellCheck={false}
-            style={{ minHeight: 160 }}
           />
         </>
       )}

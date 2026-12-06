@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import './base64.css';
 
 /** UTF-8 安全的 Base64 编解码（atob/btoa 只处理 Latin-1）。 */
 function encode(text: string): string {
@@ -32,33 +33,33 @@ export default function Base64Tool() {
   }
 
   return (
-    <div className="panel">
-      <label className="field-label" htmlFor="b64-in">
+    <div className="bg-panel">
+      <label className="bg-field-label" htmlFor="b64-in">
         输入
       </label>
       <textarea
         id="b64-in"
-        className="textarea"
+        className="bg-textarea"
         value={input}
         onChange={(e) => setInput(e.target.value)}
         spellCheck={false}
         placeholder="文本或 Base64"
       />
-      <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn btn-primary" onClick={() => run('enc')}>
+      <div className="bg-row bg-base64-actions">
+        <button className="bg-btn bg-btn-primary" onClick={() => run('enc')}>
           编码 →
         </button>
-        <button className="btn" onClick={() => run('dec')}>
+        <button className="bg-btn" onClick={() => run('dec')}>
           ← 解码
         </button>
         <button
-          className="btn"
+          className="bg-btn"
           onClick={async () => output && navigator.clipboard.writeText(output)}
         >
           复制结果
         </button>
         <button
-          className="btn"
+          className="bg-btn"
           onClick={() => {
             setInput('');
             setOutput('');
@@ -68,13 +69,13 @@ export default function Base64Tool() {
           清空
         </button>
       </div>
-      {error && <div className="err">{error}</div>}
+      {error && <div className="bg-err">{error}</div>}
       {output && (
         <>
-          <label className="field-label" htmlFor="b64-out" style={{ marginTop: 18 }}>
+          <label className="bg-field-label bg-base64-output-label" htmlFor="b64-out">
             结果
           </label>
-          <textarea id="b64-out" className="textarea" value={output} readOnly spellCheck={false} />
+          <textarea id="b64-out" className="bg-textarea" value={output} readOnly spellCheck={false} />
         </>
       )}
     </div>

@@ -7,20 +7,21 @@
  */
 import { ToolHost } from '../app/ToolHost';
 import type { Tool } from '../tools/types';
+import '../styles/tool.css';
 
 export function ToolPage({ tool }: { tool: Tool }) {
   return (
     <>
-      <div className="detail-head">
-        <a className="back" href="#/">
+      <div className="bg-detail-head">
+        <a className="bg-back" href="#/">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           全部工具
         </a>
       </div>
-      <h1 className="detail-title">{tool.name}</h1>
-      <p className="detail-sub">
+      <h1 className="bg-detail-title">{tool.name}</h1>
+      <p className="bg-detail-sub">
         {tool.nameEn} · {tool.summary}
       </p>
       <ToolHost tool={tool} />

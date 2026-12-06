@@ -1,0 +1,217 @@
+/**
+ * 工具页外壳与通用控件。
+ *
+ * 职责：工具页返回链接、标题、面板、输入框、按钮、统计块、错误提示与加载骨架。
+ * 边界：只服务工具页；目录页的卡片与搜索样式在 catalog.css。
+ * 工具自己的微调样式放在 tools/items/<id>.css，避免互相污染。
+ */
+.bg-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 0 18px;
+}
+
+.bg-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text-dim);
+  padding: 7px 12px 7px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.bg-back:hover {
+  color: var(--text);
+  border-color: var(--ochre);
+}
+
+.bg-detail-title {
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 30px;
+  font-weight: 700;
+  margin: 6px 0 6px;
+}
+
+.bg-detail-sub {
+  color: var(--text-dim);
+  font-size: 14px;
+  margin: 0 0 26px;
+}
+
+.bg-panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+
+/* ---------- 通用控件 ---------- */
+.bg-field-label {
+  display: block;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 7px;
+}
+
+.bg-textarea,
+.bg-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 13px;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.bg-textarea {
+  min-height: 190px;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.bg-input:focus,
+.bg-textarea:focus {
+  border-color: var(--ochre);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ochre) 14%, transparent);
+}
+
+.bg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.bg-row + .bg-row {
+  margin-top: 14px;
+}
+
+.bg-btn {
+  padding: 9px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--text);
+  background: var(--bg);
+  transition: all 0.15s;
+}
+
+.bg-btn:hover {
+  border-color: var(--ochre);
+  color: var(--ochre);
+}
+
+.bg-btn-primary {
+  background: var(--ochre);
+  border-color: var(--ochre);
+  color: #fffdf8;
+  font-weight: 600;
+}
+
+.bg-btn-primary:hover {
+  background: color-mix(in srgb, var(--ochre) 88%, #000);
+  color: #fffdf8;
+}
+
+.bg-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.bg-stat {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 14px;
+}
+
+.bg-stat .bg-k {
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+
+.bg-stat .bg-v {
+  font-family: ui-monospace, monospace;
+  font-size: 21px;
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-err {
+  color: #c4453a;
+  font-size: 13px;
+  margin-top: 10px;
+  font-family: ui-monospace, monospace;
+}
+
+.bg-ok-hint {
+  color: var(--ochre);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+/* ---------- 工具加载骨架 ---------- */
+.bg-skeleton {
+  display: grid;
+  gap: 14px;
+}
+
+.bg-sk-bar {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  animation: bg-sk-pulse 1.2s ease-in-out infinite;
+}
+
+.bg-sk-label {
+  width: 84px;
+  height: 11px;
+}
+
+.bg-sk-block {
+  height: 168px;
+  border-radius: 10px;
+}
+
+.bg-sk-short {
+  height: 92px;
+}
+
+.bg-sk-row {
+  display: flex;
+  gap: 10px;
+}
+
+.bg-sk-btn {
+  width: 86px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+@keyframes bg-sk-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-sk-bar {
+    animation: none;
+  }
+}

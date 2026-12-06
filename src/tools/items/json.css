@@ -1,0 +1,12 @@
+/**
+ * JSON 工具专属微调。
+ *
+ * 只允许出现 .bg-json-* 选择器；共享控件样式在 styles/tool.css。
+ */
+.bg-json-actions {
+  margin-top: 12px;
+}
+
+.bg-json-output-label {
+  margin-top: 18px;
+}

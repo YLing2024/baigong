@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import './url.css';
 
 export default function UrlTool() {
   const [input, setInput] = useState('');
@@ -27,43 +28,41 @@ export default function UrlTool() {
   }
 
   return (
-    <div className="panel">
-      <label className="field-label" htmlFor="url-in">
+    <div className="bg-panel">
+      <label className="bg-field-label" htmlFor="url-in">
         输入
       </label>
       <textarea
         id="url-in"
-        className="textarea"
-        style={{ minHeight: 120 }}
+        className="bg-textarea bg-url-input"
         value={input}
         onChange={(e) => setInput(e.target.value)}
         spellCheck={false}
         placeholder="https://example.com/path?q=百工"
       />
-      <div className="row" style={{ marginTop: 12 }}>
-        <button className="btn btn-primary" onClick={() => run('enc')}>
+      <div className="bg-row bg-url-actions">
+        <button className="bg-btn bg-btn-primary" onClick={() => run('enc')}>
           encodeURIComponent
         </button>
-        <button className="btn" onClick={() => run('dec')}>
+        <button className="bg-btn" onClick={() => run('dec')}>
           decodeURIComponent
         </button>
         <button
-          className="btn"
+          className="bg-btn"
           onClick={async () => output && navigator.clipboard.writeText(output)}
         >
           复制结果
         </button>
       </div>
-      {error && <div className="err">{error}</div>}
+      {error && <div className="bg-err">{error}</div>}
       {output && (
         <>
-          <label className="field-label" htmlFor="url-out" style={{ marginTop: 18 }}>
+          <label className="bg-field-label bg-url-output-label" htmlFor="url-out">
             结果
           </label>
           <textarea
             id="url-out"
-            className="textarea"
-            style={{ minHeight: 90 }}
+            className="bg-textarea bg-url-output"
             value={output}
             readOnly
             spellCheck={false}
@@ -72,14 +71,14 @@ export default function UrlTool() {
       )}
       {params.length > 0 && (
         <>
-          <label className="field-label" style={{ marginTop: 18 }}>
+          <label className="bg-field-label bg-url-params-label">
             查询参数 · {params.length} 个
           </label>
-          <div className="stat-grid">
+          <div className="bg-stat-grid">
             {params.map(([k, v], i) => (
-              <div className="stat" key={`${k}-${i}`}>
-                <div className="k">{k}</div>
-                <div className="v" style={{ fontSize: 14, wordBreak: 'break-all' }}>
+              <div className="bg-stat" key={`${k}-${i}`}>
+                <div className="bg-k">{k}</div>
+                <div className="bg-v bg-url-param-value">
                   {v || '—'}
                 </div>
               </div>

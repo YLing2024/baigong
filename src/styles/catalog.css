@@ -1,0 +1,193 @@
+/**
+ * 目录页样式。
+ *
+ * 职责：标题区、搜索框、分类筛选、工具卡片网格与空结果。
+ * 边界：只服务 pages/Catalog.tsx；工具面板控件不放这里。
+ */
+.bg-hero {
+  padding: 22px 0 34px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bg-hero h1 {
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 40px;
+  line-height: 1.25;
+  margin: 0 0 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.bg-hero p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--text-dim);
+  max-width: 62ch;
+}
+
+.bg-hero .bg-accent {
+  color: var(--ochre);
+}
+
+/* ---------- 搜索 ---------- */
+.bg-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 18px;
+}
+
+.bg-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.bg-search:focus-within {
+  border-color: var(--ochre);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ochre) 14%, transparent);
+}
+
+.bg-search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: none;
+  padding: 12px 0;
+  font-size: 15px;
+}
+
+.bg-search input::placeholder {
+  color: var(--text-dim);
+}
+
+.bg-search svg {
+  color: var(--text-dim);
+  flex: none;
+}
+
+.bg-count {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+/* ---------- 分类 ---------- */
+.bg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.bg-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--text-dim);
+  transition: all 0.15s;
+}
+
+.bg-chip:hover {
+  color: var(--text);
+  border-color: var(--ochre);
+}
+
+.bg-chip[data-active='true'] {
+  background: var(--ochre);
+  border-color: var(--ochre);
+  color: #fffdf8;
+  font-weight: 600;
+}
+
+/* ---------- 工具网格 ---------- */
+.bg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: 14px;
+}
+
+.bg-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s, box-shadow 0.16s;
+  text-align: left;
+  width: 100%;
+}
+
+.bg-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--ochre) 55%, var(--line));
+  box-shadow: 0 2px 4px rgba(23, 26, 33, 0.06), 0 14px 34px rgba(23, 26, 33, 0.1);
+}
+
+.bg-card-glyph {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ochre) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ochre) 34%, transparent);
+  color: var(--ochre);
+  font-family: 'Noto Serif CJK SC', 'Songti SC', serif;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.bg-card-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.bg-card-title {
+  font-size: 15.5px;
+  font-weight: 650;
+  margin: 0 0 3px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.bg-card-title small {
+  font-family: ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+.bg-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-dim);
+}
+
+@media (max-width: 640px) {
+  .bg-hero h1 {
+    font-size: 30px;
+  }
+  .bg-hero {
+    padding: 14px 0 26px;
+  }
+  .bg-grid {
+    grid-template-columns: 1fr;
+  }
+}
