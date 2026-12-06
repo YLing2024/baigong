@@ -17,7 +17,15 @@ export interface Tool {
   /** 单字图标里的字，取名字里最有辨识度的一个 */
   glyph: string;
   /** 懒加载组件 */
-  load: () => Promise<{ default: ComponentType }>;
+  load: () => Promise<ToolModule>;
+}
+
+/** 工具组件接收的 props。当前工具都无 props，保留扩展位。 */
+export type ToolProps = Record<never, never>;
+
+/** 动态 import 的模块形状；load 的返回值必须满足它。 */
+export interface ToolModule {
+  default: ComponentType<ToolProps>;
 }
 
 export const CATEGORY_LABEL: Record<ToolCategory, string> = {

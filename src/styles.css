@@ -302,6 +302,61 @@
   padding: 20px;
 }
 
+/* ---------- 工具加载骨架 ---------- */
+.skeleton {
+  display: grid;
+  gap: 14px;
+}
+
+.sk-bar {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  animation: sk-pulse 1.2s ease-in-out infinite;
+}
+
+.sk-label {
+  width: 84px;
+  height: 11px;
+}
+
+.sk-block {
+  height: 168px;
+  border-radius: 10px;
+}
+
+.sk-short {
+  height: 92px;
+}
+
+.sk-row {
+  display: flex;
+  gap: 10px;
+}
+
+.sk-btn {
+  width: 86px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+@keyframes sk-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-bar {
+    animation: none;
+  }
+}
+
 /* ---------- 通用控件 ---------- */
 .field-label {
   display: block;

@@ -1,6 +1,7 @@
 import { createElement, lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { TOOLS, findTool } from './tools/registry';
 import { CATEGORY_LABEL, type Tool, type ToolCategory } from './tools/types';
+import { getLoadedToolModule, loadToolModule } from './tools/prefetch';
 import { Logo } from './components/Logo';
 import { Footer } from './components/Footer';
 import { ThemeToggle } from './components/ThemeToggle';
@@ -15,7 +16,8 @@ const LAZY = new Map<string, ReturnType<typeof lazy>>();
 function getLazy(tool: Tool) {
   let c = LAZY.get(tool.id);
   if (!c) {
-    c = lazy(tool.load);
+    // 走统一的缓存加载器：预取完成的模块在这里会立刻 resolve。
+    c = lazy(() => loadToolModule(tool));
     LAZY.set(tool.id, c);
   }
   return c;
@@ -77,6 +79,7 @@ export default function App() {
 function ToolPage({ id }: { id: string }) {
   const tool = findTool(id);
   const View = tool ? getLazy(tool) : null;
+  const ready = tool ? getLoadedToolModule(tool.id) : undefined;
 
   if (!tool || !View) {
     return <div className="empty">没有这个工具。返回目录看看？</div>;
@@ -96,10 +99,30 @@ function ToolPage({ id }: { id: string }) {
       <p className="detail-sub">
         {tool.nameEn} · {tool.summary}
       </p>
-      <Suspense fallback={<div className="panel empty">加载中…</div>}>
-        {createElement(View)}
-      </Suspense>
+      {ready ? (
+        createElement(ready.default)
+      ) : (
+        <Suspense fallback={<ToolSkeleton />}>
+          {createElement(View)}
+        </Suspense>
+      )}
     </>
+  );
+}
+
+/** 与工具面板结构相近的骨架，避免加载期间整块内容变成一行文字。 */
+function ToolSkeleton() {
+  return (
+    <div className="panel skeleton" aria-busy="true" aria-label="工具加载中">
+      <span className="sk-bar sk-label" aria-hidden="true" />
+      <span className="sk-bar sk-block" aria-hidden="true" />
+      <div className="sk-row" aria-hidden="true">
+        <span className="sk-bar sk-btn" />
+        <span className="sk-bar sk-btn" />
+        <span className="sk-bar sk-btn" />
+      </div>
+      <span className="sk-bar sk-block sk-short" aria-hidden="true" />
+    </div>
   );
 }
 
