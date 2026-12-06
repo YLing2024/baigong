@@ -1,12 +1,162 @@
 /**
  * JSON 工具专属微调。
  *
- * 只允许出现 .bg-json-* 选择器；共享控件样式在 styles/tool.css。
+ * 职责：结果区的行号列、语法着色、折叠按钮与降级纯文本样式。
+ * 边界：只允许出现 .bg-json-* 选择器；共享控件样式在 styles/tool.css。
+ * 颜色全部取 tokens.css 的变量，深浅色由主题切换自动生效。
  */
 .bg-json-actions {
   margin-top: 12px;
 }
 
+.bg-json-fold-actions {
+  margin-top: 10px;
+}
+
+.bg-json-fold-actions .bg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.bg-json-fold-actions .bg-btn:disabled:hover {
+  border-color: var(--line);
+  color: var(--text);
+}
+
 .bg-json-output-label {
   margin-top: 18px;
+}
+
+.bg-json-hint {
+  margin: 0 0 8px;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+/* ---------- 高亮树视图 ---------- */
+.bg-json-view {
+  max-height: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  /* 行号与内容同字体、同行高，数字宽度一致，避免逐行错位。 */
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-json-view:focus-visible {
+  outline: 2px solid var(--ochre);
+  outline-offset: 2px;
+}
+
+.bg-json-line {
+  display: flex;
+  align-items: baseline;
+  /* 长行横向滚动，不折行，保证行号与内容仍是一一对应的行。 */
+  min-width: max-content;
+}
+
+.bg-json-line:hover {
+  background: color-mix(in srgb, var(--ochre) 7%, transparent);
+}
+
+.bg-json-ln {
+  /* 横向滚动时行号列固定，长行不会把行号推出视野。 */
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  width: 5ch;
+  padding: 0 12px 0 10px;
+  text-align: right;
+  color: color-mix(in srgb, var(--text-dim) 70%, transparent);
+  background: var(--bg);
+  border-right: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+  user-select: none;
+}
+
+.bg-json-code {
+  flex: 1 1 auto;
+  padding-right: 14px;
+  white-space: pre;
+}
+
+.bg-json-indent,
+.bg-json-caret {
+  white-space: pre;
+}
+
+.bg-json-caret {
+  display: inline-block;
+  width: 1ch;
+  color: var(--text-dim);
+  user-select: none;
+}
+
+.bg-json-fold {
+  display: inline-block;
+  padding: 0;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  white-space: pre;
+}
+
+.bg-json-fold:hover {
+  background: color-mix(in srgb, var(--ochre) 16%, transparent);
+}
+
+.bg-json-fold:focus-visible {
+  outline: 2px solid var(--ochre);
+  outline-offset: 1px;
+}
+
+/* ---------- 语法着色 ---------- */
+.bg-json-tok-key {
+  color: var(--ochre);
+}
+
+.bg-json-tok-string {
+  color: var(--text);
+}
+
+.bg-json-tok-number,
+.bg-json-tok-boolean,
+.bg-json-tok-null {
+  color: var(--text-dim);
+}
+
+.bg-json-tok-punct {
+  color: color-mix(in srgb, var(--text-dim) 58%, transparent);
+}
+
+.bg-json-tok-plain {
+  color: var(--text-dim);
+}
+
+.bg-json-tok-space {
+  color: inherit;
+}
+
+/* ---------- 行数超限后的纯文本降级 ---------- */
+.bg-json-plain {
+  margin: 0;
+  max-height: 460px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre;
 }
