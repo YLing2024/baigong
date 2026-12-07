@@ -1,6 +1,6 @@
 # 百工 · Baigong
 
-一个在浏览器里就能用的工具集合。所有计算在本地完成，**没有任何数据被上传**。
+浏览器里就能用的工具集合，计算全部在本地完成。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-c08a3e.svg)](LICENSE)
 [![React](https://img.shields.io/badge/React-19-171a21.svg)](https://react.dev)
@@ -8,54 +8,72 @@
 
 > 百工之事，皆圣人之作也。 ——《周礼·考工记》
 
-## 为什么
+## 它是什么
 
-在线工具站大多要先登录、要上传、页面上堆满广告。百工只做三件事：
+一个静态单页应用：八个工具按 `/<id>` 路径访问，每个工具是一个独立的动态
+chunk，首屏只有目录页。工具本身不联网、不留副本，输入输出都停在浏览器里。
 
-1. **纯本地** —— 计算都在你的浏览器里跑，抓包也看不到请求体
-2. **零依赖后端** —— 纯静态站点，扔到任何静态托管上就能用
-3. **快** —— 首屏只有一个目录页，工具按需加载
+站上唯一需要服务端的东西是**收藏清单**——它要跟着账号走、换设备也在，所以
+存在一个独立的小服务里（[baigong-api](../baigong-api)，Go + MySQL）。前端
+只调 `/api/favorites` 三个接口，没有账号体系，身份由部署侧的网关注入。
+除此之外没有任何后端：没有上传、没有日志回收、没有云端计算。
 
-## 现有的工具
+## 工具
 
-| 工具 | 说明 |
-|---|---|
-| JSON 格式化 | 格式化、压缩、校验，报错带行列号 |
-| Base64 编解码 | 完整支持 UTF-8，多行输入 |
-| URL 编解码 | encodeURIComponent / decodeURIComponent，附查询参数拆解 |
-| 哈希计算 | SHA-1 / SHA-256 / SHA-384 / SHA-512 |
-| UUID 生成 | 批量 v4，可选去连字符、大写、前缀 |
-| 时间戳转换 | 秒/毫秒自动识别，多时区对照 |
-| 颜色转换 | HEX / RGB / HSL 三分区联动输入 + WCAG 对比度，取色器可输入色值、带预设色 |
-| 文本统计 | 字符、词、行、字节、预计阅读时长 |
+| 工具 | 路径 | 做的事 |
+|---|---|---|
+| JSON 格式化 | `/json` | 格式化、压缩、校验，带行号、语法高亮与节点折叠；超过 2000 行自动降级为纯文本 |
+| Base64 编解码 | `/base64` | UTF-8 文本与 Base64 互转，支持多行输入 |
+| URL 编解码 | `/url` | `encodeURIComponent` / `decodeURIComponent`，附查询参数拆解 |
+| 哈希计算 | `/hash` | SHA-1 / SHA-256 / SHA-384 / SHA-512 |
+| UUID 生成 | `/uuid` | v1 / v3 / v4 / v5 / v6 / v7，v3 与 v5 可选命名空间与名称 |
+| 时间戳转换 | `/timestamp` | 秒/毫秒自动识别，本地时间与 ISO 8601 (UTC) 对照，选择器按本地时区解释 |
+| 颜色转换 | `/color` | HEX / RGB / HSL 三分区双向联动，WCAG 对比度；取色器可输入色值、带预设色 |
+| 文本统计 | `/text` | 字符、不含空格、中文字数、英文词数、行数、UTF-8 字节、预计阅读时长 |
 
 ## 依赖
 
-站点是纯静态、零后端，唯一的 UI 依赖是 [antd](https://ant.design)，且只被颜色工具
-按需加载——`ColorPicker` 随该工具的动态 chunk 进入，不增加首屏体积。
+运行时只有 React 19 与 antd。
 
-这是有意的取舍：为了一个取色器引入整套组件库，换来可输入色值、预设色与统一的键盘/
-触屏交互。其余页面仍使用站点自己的设计令牌与样式，不引入 antd 的全局 reset。
+antd **只为颜色工具的取色器引入**：`ColorPicker` 连同 `ConfigProvider` 一起
+被这个工具的动态 chunk 带走，不进首屏。代价是这个 chunk 明显大于其他工具
+（压缩后约 137 KB，其余工具各自都在 4 KB 以内）；换来可输入色值、预设色和
+统一的键盘/触屏交互。其余页面使用站点自己的设计令牌与样式，不引入 antd 的
+全局 reset。
 
 ## 开发
 
 ```bash
 pnpm install
-pnpm dev        # 本地开发
-pnpm typecheck  # 类型检查
-pnpm lint       # oxlint
-pnpm test       # vitest
-pnpm build      # 产物在 dist/
+pnpm dev         # 本地开发
+pnpm typecheck   # tsc -b
+pnpm lint        # oxlint src
+pnpm test        # vitest run
+pnpm build       # 产物在 dist/
 ```
 
-产物是纯静态文件，`base: './'` 意味着它可以挂在任意路径下。
+Node 20 起。构建产物是纯静态文件，`base` 固定为 `/`，资源引用是 `/assets/*`
+绝对路径。
+
+## 部署
+
+静态托管只要做两件事：
+
+1. 未命中的路径回落到 `index.html`（深链 `/json` 靠这个进来，前端自己解析
+   `location.pathname`，不引入路由库）
+2. `/assets/*` 长期缓存（文件名带内容哈希），`index.html` 不缓存
+
+`public/404.html` 会原样进 `dist/`，交给托管侧配置为真正的 404 页。
+
+收藏接口由同域反代到 baigong-api，前端不持有任何环境变量、也没有构建期配置。
 
 ## 加一个工具
 
-1. 新建 `src/tools/items/<id>.tsx`，默认导出组件。根节点用 `bg-panel`，
-   共享控件类（`bg-textarea`、`bg-btn` 等）来自 `src/styles/tool.css`。
-2. 同目录新建 `<id>.css`，只写该工具的微调样式，类名统一 `.bg-<id>-*`，
-   并在组件顶部 `import './<id>.css'`。Vite 会把这份 CSS 跟着工具 chunk 一起加载。
+1. 新建 `src/tools/items/<id>.tsx`，默认导出组件。根节点用 `bg-panel`，共享
+   控件类（`bg-textarea`、`bg-btn` 等）来自 `src/styles/tool.css`。
+2. 同目录新建 `<id>.css`，只写该工具的微调样式，类名统一 `.bg-<id>-*`，并在
+   组件顶部 `import './<id>.css'`；`cssCodeSplit` 会让这份 CSS 跟着工具 chunk
+   一起加载。
 3. 在 `src/tools/registry.ts` 里用 `defineTool()` 注册：
 
 ```ts
@@ -71,40 +89,35 @@ defineTool({
 })
 ```
 
-`defineTool` 会在编译期校验字段类型与必填的 `id`；开发环境下注册表还会检查
-id 唯一、`glyph` 非空、`summary` 不超过 40 字。
+`defineTool` 在编译期校验字段；开发环境下注册表还会断言 id 唯一、`glyph`
+非空、`summary` 不超过 40 字。
 
-路由用路径（`/my-tool`），静态托管需要把未命中的路径回落到 `index.html`
-（本仓库的 nginx 用 `try_files $uri $uri/ /index.html`），前端自己解析
-`location.pathname`；不引入路由库。旧的 hash 工具链接会自动迁移到路径。
+## 加载策略
 
-### 加载策略
+- 首屏只加载目录页与主 chunk
+- 直接打开 `/<id>` 深链时，当前工具在 `render()` 之前就发起请求，避免首帧
+  先画骨架再补内容
+- 其余工具在 `requestIdleCallback` 里补齐（`timeout: 2000`），不支持该 API 的
+  浏览器退回 200 ms 定时器
+- 未命中缓存时显示与面板结构相近的骨架（`ToolSkeleton`），不是文字占位
+- 预取失败不影响使用，点击时仍会重新加载
 
-首屏只加载目录页。`main.tsx` 在挂载后通过 `requestIdleCallback` 空闲预取全部
-工具 chunk（8 个合计约 18 KB），点开工具时通常已经命中缓存，直接同步渲染。
-直接访问 `/<id>` 深链时，当前工具会在 `render()` 之前就发起请求，不等空闲队列，
-避免首帧先画骨架再补内容的闪动。
+## 公共能力
 
-未命中缓存时显示的是与面板结构相近的骨架屏（`ToolSkeleton`），不是文字占位。
-
-### 公共能力
-
-平台能力不要在各工具里重复实现，统一放 `src/lib/`：
+平台能力放 `src/lib/` 与 `src/components/`，不在各工具里重复实现：
 
 | 能力 | 位置 | 说明 |
 |---|---|---|
 | 复制到剪贴板 | `lib/clipboard.ts` + `components/CopyButton.tsx` | 自动回退 `execCommand`，失败不抛错，点击后短暂显示「已复制」 |
 
-用法：
-
 ```tsx
 import { CopyButton } from '../../components/CopyButton';
 
-<CopyButton text={output} />              // 默认「复制结果」
+<CopyButton text={output} />                        // 默认「复制结果」
 <CopyButton text={list.join('\n')} label="复制全部" />
 ```
 
-工具需要感知主题时，可以声明 props：
+需要感知主题的工具可以声明 props，不需要就完全不写参数：
 
 ```tsx
 export default function MyTool({ context }: ToolProps) {
@@ -113,23 +126,20 @@ export default function MyTool({ context }: ToolProps) {
 }
 ```
 
-不需要就完全不写参数——宿主传了多余的 props，对现有工具没有任何影响。
-
 ## 收藏
 
-目录页每个工具有星标，收藏清单存在服务端（独立项目 [baigong-api](../baigong-api)），
-换设备也在。
-
-- 「收藏」是目录页的一个筛选分类，和文本/编码/时间并列
-- 切换是乐观更新：先改界面再发请求，失败自动回滚
-- 站点整站走 SSO，收藏接口由网关注入身份
+- 目录页每张卡片右上角有星标，「收藏」是筛选条里的一个虚拟分类
+- 状态在 `src/favorites/FavoritesContext.tsx`，与 `/api/favorites` 同步
+- 切换是乐观更新：先改界面再发请求，失败回滚
+- 首次加载失败按空集合处理，界面照常可用
 
 ## 设计
 
 - 配色：墨 `#171A21` / 赭 `#C08A3E` / 纸 `#F5F0E6`
-- 标志：双环 + 四方刻线 + 「百工」竖排（徽章式）
-- 字体：正文用无衬线，标题用衬线（Noto Serif CJK）
-- 深浅色跟随系统，可手动切换并记忆
+- 标志：双环 + 四方刻线 + 「百工」竖排
+- 字体：正文无衬线，标题衬线（Noto Serif CJK）
+- 深浅色跟随系统，可手动切换，选择记在 `localStorage` 的 `baigong.theme`；
+  首屏前由 `index.html` 内联脚本定主题，避免闪白
 
 ## License
 
