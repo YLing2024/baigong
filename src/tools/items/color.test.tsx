@@ -3,9 +3,8 @@
  * 颜色工具测试。
  *
  * 覆盖导出的纯函数（HEX 解析、HSL→RGB 与往返、多格式 parseColor、WCAG 对比度）
- * 与组件接线：三种格式输入联动色块和 RGB/HSL 文本、非法输入进入错误态、
- * antd 取色触发器挂载，以及取色面板跟随 `context.isDark` 切换 antd 深/浅色令牌、
- * 预设色提交。
+ * 与组件接线：三分区默认值、任一分区输入后其它分区联动、非法通道标红、
+ * 半成品不被改写、取色面板跟随 `context.isDark` 切换令牌，以及预设色提交。
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
@@ -161,88 +160,117 @@ describe('contrast', () => {
   });
 });
 
-describe('ColorTool', () => {
-  it('HEX 输入后色块与 RGB/HSL 文本同步更新', () => {
-    const { container } = render(createElement(ColorTool));
-    const input = container.querySelector('#color-in');
-    if (!(input instanceof HTMLInputElement)) throw new Error('找不到 HEX 输入框');
+/** 按可访问名称取输入框；找不到直接报错，避免在 null 上静默断言。 */
+function inputByLabel(container: HTMLElement, label: string): HTMLInputElement {
+  const input = container.querySelector(`input[aria-label="${label}"]`);
+  if (!(input instanceof HTMLInputElement)) throw new Error(`找不到输入框：${label}`);
+  return input;
+}
 
-    fireEvent.change(input, { target: { value: '#123456' } });
+/** 取输入框所在的字段容器，用于断言非法态边框。 */
+function fieldBox(input: HTMLInputElement): HTMLElement {
+  const box = input.closest('.bg-color-field');
+  if (!(box instanceof HTMLElement)) throw new Error('输入框不在字段容器内');
+  return box;
+}
+
+/** 模拟一次输入，走真实的受控 onChange 路径。 */
+function typeInto(container: HTMLElement, label: string, value: string) {
+  fireEvent.change(inputByLabel(container, label), { target: { value } });
+}
+
+describe('ColorTool 三分区', () => {
+  it('默认渲染三个分区，HEX / RGB / HSL 取值一致', () => {
+    const { container } = render(createElement(ColorTool));
+
+    expect(container.querySelectorAll('.bg-color-section')).toHaveLength(3);
+    expect(inputByLabel(container, 'HEX').value).toBe('#C08A3E');
+    expect(inputByLabel(container, '红').value).toBe('192');
+    expect(inputByLabel(container, '绿').value).toBe('138');
+    expect(inputByLabel(container, '蓝').value).toBe('62');
+    expect(inputByLabel(container, '色相').value).toBe('35');
+    expect(inputByLabel(container, '饱和度').value).toBe('51');
+    expect(inputByLabel(container, '明度').value).toBe('50');
+    expect(container.querySelector('.bg-color-swatch')).not.toBeNull();
+    expect(container.querySelector('.bg-err')).toBeNull();
+  });
+
+  it('HEX 输入后 RGB / HSL、色块与取色器同步', () => {
+    const { container } = render(createElement(ColorTool));
+    typeInto(container, 'HEX', '#123456');
+
+    expect(inputByLabel(container, '红').value).toBe('18');
+    expect(inputByLabel(container, '绿').value).toBe('52');
+    expect(inputByLabel(container, '蓝').value).toBe('86');
+    expect(inputByLabel(container, '色相').value).toBe('210');
+    expect(inputByLabel(container, '饱和度').value).toBe('65');
+    expect(inputByLabel(container, '明度').value).toBe('20');
 
     const swatch = container.querySelector('.bg-color-swatch');
     if (!(swatch instanceof HTMLElement)) throw new Error('找不到色块');
     expect(swatch.style.background).toBe('rgb(18, 52, 86)');
 
-    const stats = [...container.querySelectorAll('.bg-color-value-md')].map(
-      (node) => node.textContent,
-    );
-    expect(stats).toEqual(['18, 52, 86', '210°, 65%, 20%']);
+    const trigger = container.querySelector('.ant-color-picker-trigger');
+    if (!(trigger instanceof HTMLElement)) throw new Error('找不到取色器触发器');
+    expect(trigger.textContent).toContain('#123456');
   });
 
-  it('输入 RGB 后色块、HEX 统计与取色器草稿同步', () => {
+  it('R / G / B 填 255、0、0 后 HEX 与 HSL 变为纯红', () => {
     const { container } = render(createElement(ColorTool));
-    const input = container.querySelector('#color-in');
-    if (!(input instanceof HTMLInputElement)) throw new Error('找不到颜色输入框');
+    typeInto(container, '红', '255');
+    typeInto(container, '绿', '0');
+    typeInto(container, '蓝', '0');
 
-    fireEvent.change(input, { target: { value: '192, 138, 62' } });
+    expect(inputByLabel(container, 'HEX').value).toBe('#FF0000');
+    expect(inputByLabel(container, '色相').value).toBe('0');
+    expect(inputByLabel(container, '饱和度').value).toBe('100');
+    expect(inputByLabel(container, '明度').value).toBe('50');
+  });
+
+  it('H / S / L 填 240、100、50 后 HEX 与 RGB 变为纯蓝', () => {
+    const { container } = render(createElement(ColorTool));
+    typeInto(container, '色相', '240');
+    typeInto(container, '饱和度', '100');
+    typeInto(container, '明度', '50');
+
+    expect(inputByLabel(container, 'HEX').value).toBe('#0000FF');
+    expect(inputByLabel(container, '红').value).toBe('0');
+    expect(inputByLabel(container, '绿').value).toBe('0');
+    expect(inputByLabel(container, '蓝').value).toBe('255');
+  });
+
+  it('非法通道只标红该格，其它分区保持上一个合法值', () => {
+    const { container } = render(createElement(ColorTool));
+    typeInto(container, '红', '300');
+
+    expect(fieldBox(inputByLabel(container, '红')).classList).toContain(
+      'bg-color-field-invalid',
+    );
+    expect(inputByLabel(container, 'HEX').value).toBe('#C08A3E');
+    expect(inputByLabel(container, '色相').value).toBe('35');
+    expect(inputByLabel(container, '饱和度').value).toBe('51');
+    expect(inputByLabel(container, '明度').value).toBe('50');
+    expect(container.querySelector('.bg-err')?.textContent).toBe(
+      '这一格不是合法颜色值，其它分区仍显示上一个合法颜色',
+    );
 
     const swatch = container.querySelector('.bg-color-swatch');
     if (!(swatch instanceof HTMLElement)) throw new Error('找不到色块');
     expect(swatch.style.background).toBe('rgb(192, 138, 62)');
-    expect(container.querySelector('.bg-color-value')?.textContent).toBe('#C08A3E');
-    expect(input.value).toBe('192, 138, 62');
-
-    const trigger = container.querySelector('.ant-color-picker-trigger');
-    if (!(trigger instanceof HTMLElement)) throw new Error('找不到取色器触发器');
-    expect(trigger.textContent).toContain('#C08A3E');
   });
 
-  it('输入 HSL 后 RGB 统计按真实换算值更新', () => {
+  it('半成品 HEX 不被补全，也不清空其它分区', () => {
     const { container } = render(createElement(ColorTool));
-    const input = container.querySelector('#color-in');
-    if (!(input instanceof HTMLInputElement)) throw new Error('找不到颜色输入框');
+    typeInto(container, 'HEX', '#12');
 
-    fireEvent.change(input, { target: { value: '32°, 51%, 50%' } });
-
-    const stats = [...container.querySelectorAll('.bg-color-value-md')].map(
-      (node) => node.textContent,
+    expect(inputByLabel(container, 'HEX').value).toBe('#12');
+    expect(inputByLabel(container, '红').value).toBe('192');
+    expect(inputByLabel(container, '绿').value).toBe('138');
+    expect(inputByLabel(container, '蓝').value).toBe('62');
+    expect(inputByLabel(container, '色相').value).toBe('35');
+    expect(fieldBox(inputByLabel(container, 'HEX')).classList).toContain(
+      'bg-color-field-invalid',
     );
-    expect(stats[0]).toBe('193, 132, 62');
-  });
-
-  it('非法颜色值出现新错误文案与格式示例，结果区消失', () => {
-    const { container } = render(createElement(ColorTool));
-    const input = container.querySelector('#color-in');
-    if (!(input instanceof HTMLInputElement)) throw new Error('找不到颜色输入框');
-
-    fireEvent.change(input, { target: { value: '#12' } });
-
-    expect(container.querySelector('.bg-err')?.textContent).toBe(
-      '无法识别这个颜色值（支持 HEX、RGB、HSL）。',
-    );
-    expect(container.querySelector('.bg-color-hint')?.textContent).toBe(
-      'HEX #C08A3E · RGB 192, 138, 62 · HSL 32°, 51%, 50%',
-    );
-    expect(container.querySelector('.bg-color-swatch')).toBeNull();
-    expect(container.querySelector('.bg-color-value-md')).toBeNull();
-  });
-
-  it('半成品输入只提示错误，不抛异常也不清空取色器草稿', () => {
-    const { container } = render(createElement(ColorTool));
-    const input = container.querySelector('#color-in');
-    if (!(input instanceof HTMLInputElement)) throw new Error('找不到颜色输入框');
-
-    fireEvent.change(input, { target: { value: 'rgb(19' } });
-
-    expect(container.querySelector('.bg-err')).not.toBeNull();
-    const trigger = container.querySelector('.ant-color-picker-trigger');
-    if (!(trigger instanceof HTMLElement)) throw new Error('找不到取色器触发器');
-    expect(trigger.textContent).toContain('#C08A3E');
-  });
-
-  it('挂载 antd 取色触发器', () => {
-    render(createElement(ColorTool));
-    expect(document.querySelector('.ant-color-picker-trigger')).not.toBeNull();
   });
 });
 
@@ -292,8 +320,10 @@ describe('ColorTool 主题', () => {
 });
 
 describe('ColorTool 取色提交', () => {
-  it('点选预设色后把该色提交到 HEX 输入框', () => {
+  it('点选预设黑色后三个分区全部归零，非法标记清空', () => {
     const { container } = render(createElement(ColorTool));
+    // 先制造一个非法标记，确认取色器提交会把它清掉。
+    typeInto(container, 'HEX', '#12');
     openPickerPanel();
 
     const swatches = document.querySelectorAll('.ant-color-picker-presets-color');
@@ -302,9 +332,19 @@ describe('ColorTool 取色提交', () => {
     if (!(black instanceof HTMLElement)) throw new Error('找不到第五个预设色');
     fireEvent.click(black);
 
-    const input = container.querySelector('#color-in');
-    if (!(input instanceof HTMLInputElement)) throw new Error('找不到 HEX 输入框');
-    expect(input.value).toBe('#000000');
-    expect(container.querySelector('.bg-color-swatch')).not.toBeNull();
+    expect(inputByLabel(container, 'HEX').value).toBe('#000000');
+    expect(inputByLabel(container, '红').value).toBe('0');
+    expect(inputByLabel(container, '绿').value).toBe('0');
+    expect(inputByLabel(container, '蓝').value).toBe('0');
+    expect(inputByLabel(container, '色相').value).toBe('0');
+    expect(inputByLabel(container, '饱和度').value).toBe('0');
+    expect(inputByLabel(container, '明度').value).toBe('0');
+    expect(container.querySelector('.bg-color-field-invalid')).toBeNull();
+    expect(container.querySelector('.bg-err')).toBeNull();
+  });
+
+  it('挂载 antd 取色触发器', () => {
+    render(createElement(ColorTool));
+    expect(document.querySelector('.ant-color-picker-trigger')).not.toBeNull();
   });
 });
