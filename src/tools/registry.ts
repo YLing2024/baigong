@@ -88,7 +88,7 @@ export const TOOLS = [
     id: 'color',
     name: '颜色转换',
     nameEn: 'Color',
-    summary: 'HEX / RGB / HSL 互转，附对比度检查与色板预览。',
+    summary: 'HEX / RGB / HSL 互转与三种格式输入，附对比度检查。',
     category: 'image',
     keywords: ['color', 'hex', 'rgb', 'hsl', 'contrast', '颜色', '取色', '对比度'],
     glyph: 'C',
